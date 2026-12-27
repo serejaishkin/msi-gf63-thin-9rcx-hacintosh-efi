@@ -1,0 +1,154 @@
+name: Validate UHD630 ACPI research
+
+on:
+  push:
+    branches:
+      - tahoe
+    paths:
+      - "ACPI/**"
+      - "Research/Graphics/UHD630/ACPI-Audit/**"
+      - ".github/workflows/validate-uhd630-ssdt.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout tahoe
+        uses: actions/checkout@v4
+
+      - name: Install ACPICA
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y acpica-tools
+
+      - name: Disassemble firmware tables together
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/firmware build/uhd630
+          cp ACPI/*.aml build/firmware/
+          cd build/firmware
+          iasl -v | tee iasl-version.txt
+          set +e
+          iasl -da -dl -l dsdt.aml ssdt.aml ssdt1.aml ssdt2.aml ssdt3.aml ssdt4.aml ssdt5.aml ssdt6.aml 2>&1 | tee disassemble-all.log
+          set -e
+          test -s dsdt.dsl
+          test -s ssdt1.dsl
+          test -s ssdt6.dsl
+          python3 - <<'PY'
+          from pathlib import Path
+
+          def extract_scope(text):
+              lines = text.splitlines()
+              start = None
+              for i, line in enumerate(lines):
+                  if line.strip().startswith("Scope (") and "PCI0.GFX0" in line:
+                      start = i
+                      break
+              if start is None:
+                  raise SystemExit("Scope for PCI0.GFX0 not found in ssdt1.dsl")
+              opening = next((i for i in range(start, len(lines)) if "{" in lines[i]), None)
+              if opening is None:
+                  raise SystemExit("GFX0 scope has no opening brace")
+              depth = 0
+              body = []
+              for line in lines[opening:]:
+                  depth += line.count("{") - line.count("}")
+                  body.append(line)
+                  if depth == 0:
+                      return body
+              raise SystemExit("unbalanced GFX0 scope")
+
+          text = Path("ssdt1.dsl").read_text(errors="replace")
+          body = extract_scope(text)
+          depth = 0
+          direct_dsm = False
+          for line in body[1:]:
+              if depth == 0 and "Method (_DSM, 4, Serialized)" in line:
+                  direct_dsm = True
+              depth += line.count("{") - line.count("}")
+          if not direct_dsm:
+              raise SystemExit("OEM direct GFX0._DSM was not found in SSDT1")
+          if "3e5b41c6-eb1d-4260-9d15-c71fbadae414" not in "\n".join(body):
+              raise SystemExit("OEM GFX0._DSM UUID not found")
+          print("PASS: OEM GFX0._DSM exists in SSDT1")
+          if "GFX0._DSM" not in Path("ssdt6.dsl").read_text(errors="replace"):
+              raise SystemExit("SSDT6 reference to GFX0._DSM not found")
+          print("PASS: SSDT6 references GFX0._DSM")
+          PY
+          cd ../..
+
+      - name: Compile empty safe-scope SSDT
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp Research/Graphics/UHD630/ACPI-Audit/SSDT-UHD630-FIXED.dsl build/uhd630/
+          cd build/uhd630
+          ! grep -Fq 'Method (_DSM' SSDT-UHD630-FIXED.dsl
+          ! grep -Fq 'Device (GFX0)' SSDT-UHD630-FIXED.dsl
+          ! grep -Fq 'framebuffer-' SSDT-UHD630-FIXED.dsl
+          iasl -tc -p SSDT-UHD630-FIXED SSDT-UHD630-FIXED.dsl 2>&1 | tee compile.log
+          test -s SSDT-UHD630-FIXED.aml
+          iasl -d -p SSDT-UHD630-FIXED-roundtrip SSDT-UHD630-FIXED.aml 2>&1 | tee disassemble.log
+          python3 - <<'PY'
+          from pathlib import Path
+          text = Path("SSDT-UHD630-FIXED-roundtrip.dsl").read_text(errors="replace")
+          if "PCI0.GFX0" not in text or "Scope (" not in text:
+              raise SystemExit("round-trip output does not contain GFX0 Scope")
+          if "Method (_DSM" in text or "Device (GFX0)" in text or "framebuffer-" in text:
+              raise SystemExit("round-trip contains forbidden duplicate/property payload")
+          print("PASS: empty GFX0 Scope round-tripped without _DSM or framebuffer payload")
+          PY
+          sha256sum SSDT-UHD630-FIXED.dsl SSDT-UHD630-FIXED.aml SSDT-UHD630-FIXED-roundtrip.dsl > SHA256SUMS.txt
+
+      - name: Check OpenCore safety invariants
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import plistlib
+          from pathlib import Path
+
+          cfg = plistlib.load(open("EFI/OC/config.plist", "rb"))
+          entries = cfg["ACPI"]["Add"]
+          placeholder = next((x for x in entries if x.get("Path") == "SSDT-UHD630.aml"), None)
+          if placeholder is None or placeholder.get("Enabled") is not False:
+              raise SystemExit("SSDT-UHD630 must remain present as a disabled placeholder")
+          if Path("EFI/OC/ACPI/SSDT-UHD630.aml").exists():
+              raise SystemExit("Unexpected production EFI AML found; stop and review")
+
+          keys = {
+              "AAPL,slot-name", "device_type", "disable-agdc",
+              "enable-backlight-registers-alternative-fix", "enable-backlight-smoother",
+              "framebuffer-con1-busid", "framebuffer-con1-enable",
+              "framebuffer-con1-index", "framebuffer-con1-type",
+              "framebuffer-con2-busid", "framebuffer-con2-enable",
+              "framebuffer-con2-flags", "framebuffer-con2-index",
+              "framebuffer-con2-pipe", "framebuffer-con2-type",
+              "framebuffer-patch-enable", "framebuffer-portcount", "rps-control",
+          }
+          props = cfg["DeviceProperties"]["Add"]["PciRoot(0x0)/Pci(0x2,0x0)"]
+          if not keys.issubset(props):
+              raise SystemExit("One or more original UHD630 DeviceProperties are missing")
+
+          nvram = cfg["NVRAM"]["Add"]["7C436110-AB2A-4BBB-A880-FE41995C9F82"]
+          if "-wegnoegpu" not in nvram["boot-args"].split():
+              raise SystemExit("-wegnoegpu changed unexpectedly")
+          if nvram["csr-active-config"] != bytes(4):
+              raise SystemExit("SIP is not fully enabled")
+          print("PASS: placeholder disabled; 18 properties preserved; SIP and -wegnoegpu unchanged")
+          PY
+
+      - name: Upload audit outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uhd630-acpi-validation
+          path: |
+            build/firmware/
+            build/uhd630/
+          if-no-files-found: warn

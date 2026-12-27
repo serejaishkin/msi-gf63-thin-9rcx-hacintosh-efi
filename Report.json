@@ -1,0 +1,430 @@
+{
+    "Motherboard": {
+        "Name": "MICRO-STAR GF63 THIN 9RCX",
+        "Chipset": "HM370",
+        "Platform": "Laptop"
+    },
+    "BIOS": {
+        "Version": "E16R3IMS.309",
+        "Release Date": "2020-03-26",
+        "System Type": "x64-based",
+        "Firmware Type": "UEFI",
+        "Secure Boot": "Disabled"
+    },
+    "CPU": {
+        "Manufacturer": "Intel",
+        "Processor Name": "Intel(R) Core(TM) i7-9750H",
+        "Codename": "Coffee Lake-H",
+        "Core Count": "06",
+        "CPU Count": "01",
+        "SIMD Features": "SSE, SSE2, SSE3, SSSE3, SSE4.1, SSE4.2, AVX, AVX2"
+    },
+    "GPU": {
+        "NVIDIA GeForce GTX 1050 Ti": {
+            "Manufacturer": "NVIDIA",
+            "Codename": "Pascal",
+            "Device ID": "10DE-1C8F",
+            "Device Type": "Discrete GPU",
+            "Subsystem ID": "127E1462",
+            "PCI Path": "PciRoot(0x0)/Pci(0x1,0x0)/Pci(0x0,0x0)",
+            "ACPI Path": "\\_SB.PCI0.PEG0.PEGP",
+            "Resizable BAR": "Disabled"
+        },
+        "Intel(R) UHD Graphics 630": {
+            "Manufacturer": "Intel",
+            "Codename": "Coffee Lake",
+            "Device ID": "8086-3E9B",
+            "Device Type": "Integrated GPU",
+            "Subsystem ID": "127E1462",
+            "PCI Path": "PciRoot(0x0)/Pci(0x2,0x0)",
+            "ACPI Path": "\\_SB.PCI0.GFX0",
+            "Resizable BAR": "Disabled"
+        }
+    },
+    "Monitor": {
+        "AUO21ED": {
+            "Connector Type": "Internal",
+            "Resolution": "1920x1080",
+            "Connected GPU": "Intel(R) UHD Graphics 630"
+        }
+    },
+    "Network": {
+        "Realtek PCIe GbE Family Controller": {
+            "Bus Type": "PCI",
+            "Device ID": "10EC-8168",
+            "Subsystem ID": "127E1462",
+            "PCI Path": "PciRoot(0x0)/Pci(0x1d,0x4)/Pci(0x0,0x0)",
+            "ACPI Path": "\\_SB.PCI0.RP13.PXSX"
+        },
+        "Intel(R) Wi-Fi 6 AX200 160MHz": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-2723",
+            "Subsystem ID": "00848086",
+            "PCI Path": "PciRoot(0x0)/Pci(0x1d,0x5)/Pci(0x0,0x0)",
+            "ACPI Path": "\\_SB.PCI0.RP14.PXSX"
+        }
+    },
+    "Sound": {
+        "\u0410\u0443\u0434\u0438\u043e Intel(R) \u0434\u043b\u044f \u0434\u0438\u0441\u043f\u043b\u0435\u0435\u0432": {
+            "Bus Type": "HDAUDIO",
+            "Device ID": "8086-280B",
+            "Subsystem ID": "80860101",
+            "Controller Device ID": "8086-A348"
+        },
+        "Realtek(R) Audio": {
+            "Bus Type": "HDAUDIO",
+            "Device ID": "10EC-0269",
+            "Subsystem ID": "1462127E",
+            "Audio Endpoints": [
+                "Microphone",
+                "Speakers"
+            ],
+            "Controller Device ID": "8086-A348"
+        }
+    },
+    "USB Controllers": {
+        "Intel(R) USB 3.1 eXtensible Host Controller - 1.10 (Microsoft)": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A36D",
+            "Subsystem ID": "127E1462",
+            "PCI Path": "PciRoot(0x0)/Pci(0x14,0x0)",
+            "ACPI Path": "\\_SB.PCI0.XHC_"
+        }
+    },
+    "Input": {
+        "\u042d\u043b\u0435\u043c\u0435\u043d\u0442\u044b \u0443\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u044f \u0431\u0435\u0441\u043f\u0440\u043e\u0432\u043e\u0434\u043d\u044b\u043c \u0440\u0430\u0434\u0438\u043e\u0443\u0441\u0442\u0440\u043e\u0439\u0441\u0442\u0432\u043e\u043c \u0441 \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u043e\u0439 HID": {
+            "Bus Type": "ACPI",
+            "Device": "ACPI0011",
+            "Device Type": "\u0414\u0440\u0430\u0439\u0432\u0435\u0440 \u043f\u0440\u0435\u0440\u044b\u0432\u0430\u043d\u0438\u0439 \u043a\u043d\u043e\u043f\u043e\u043a HID"
+        },
+        "HID-\u0441\u043e\u0432\u043c\u0435\u0441\u0442\u0438\u043c\u043e\u0435 \u0443\u0441\u0442\u0440\u043e\u0439\u0441\u0442\u0432\u043e, \u043e\u043f\u0440\u0435\u0434\u0435\u043b\u0435\u043d\u043d\u043e\u0435 \u043f\u043e\u0441\u0442\u0430\u0432\u0449\u0438\u043a\u043e\u043c": {
+            "Bus Type": "ACPI",
+            "Device": "CUST0001",
+            "Device Type": "\u0423\u0441\u0442\u0440\u043e\u0439\u0441\u0442\u0432\u043e HID \u043d\u0430 \u0448\u0438\u043d\u0435 I2C"
+        },
+        "\u0421\u0442\u0430\u043d\u0434\u0430\u0440\u0442\u043d\u0430\u044f \u043a\u043b\u0430\u0432\u0438\u0430\u0442\u0443\u0440\u0430 PS/2": {
+            "Bus Type": "ACPI",
+            "Device": "MSI0007",
+            "Device Type": "PS/2"
+        },
+        "PS/2-\u0441\u043e\u0432\u043c\u0435\u0441\u0442\u0438\u043c\u0430\u044f \u043c\u044b\u0448\u044c": {
+            "Bus Type": "ACPI",
+            "Device": "MSNB0001",
+            "Device Type": "PS/2"
+        }
+    },
+    "Storage Controllers": {
+        "Cannon Lake Mobile PCH SATA AHCI Controller": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A353",
+            "Subsystem ID": "127E1462",
+            "PCI Path": "PciRoot(0x0)/Pci(0x17,0x0)",
+            "ACPI Path": "\\_SB.PCI0.SAT0",
+            "Disk Drives": [
+                "WD Green 2.5 1000GB"
+            ]
+        },
+        "NVMe SSD Controller 980 (DRAM-less)": {
+            "Bus Type": "PCI",
+            "Device ID": "144D-A809",
+            "Subsystem ID": "A801144D",
+            "PCI Path": "PciRoot(0x0)/Pci(0x1d,0x0)/Pci(0x0,0x0)",
+            "ACPI Path": "\\_SB.PCI0.RP09.PXSX",
+            "Disk Drives": [
+                "SAMSUNG MZVLQ512HALU-00000"
+            ]
+        }
+    },
+    "Bluetooth": {
+        "Intel(R) Wireless Bluetooth(R)": {
+            "Bus Type": "USB",
+            "Device ID": "8087-0029"
+        }
+    },
+    "System Devices": {
+        "\u0420\u0435\u0441\u0443\u0440\u0441\u044b \u0441\u0438\u0441\u0442\u0435\u043c\u043d\u043e\u0439 \u043f\u043b\u0430\u0442\u044b": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C02",
+            "ACPI Path": "\\_SB.PCI0.PDRC"
+        },
+        "\u0420\u0435\u0441\u0443\u0440\u0441\u044b \u0441\u0438\u0441\u0442\u0435\u043c\u043d\u043e\u0439 \u043f\u043b\u0430\u0442\u044b_#1": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C02",
+            "ACPI Path": "\\_SB.PCI0.LPCB.LDRC"
+        },
+        "\u0420\u0435\u0441\u0443\u0440\u0441\u044b \u0441\u0438\u0441\u0442\u0435\u043c\u043d\u043e\u0439 \u043f\u043b\u0430\u0442\u044b_#2": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C02",
+            "ACPI Path": "\\_SB.PCI0.SIRC"
+        },
+        "\u0418\u043d\u0442\u0435\u0440\u0444\u0435\u0439\u0441 \u0443\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u044f \u0434\u043b\u044f ACPI Microsoft Windows": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C14",
+            "ACPI Path": "\\_SB.PCI0.WMI1"
+        },
+        "\u0418\u043d\u0442\u0435\u0440\u0444\u0435\u0439\u0441 \u0443\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u044f \u0434\u043b\u044f ACPI Microsoft Windows_#1": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C14",
+            "ACPI Path": "\\_SB.PCI0.WMI2"
+        },
+        "\u0410\u0433\u0440\u0435\u0433\u0430\u0442\u043e\u0440 \u043f\u0440\u043e\u0446\u0435\u0441\u0441\u043e\u0440\u0430 ACPI": {
+            "Bus Type": "ACPI",
+            "Device": "ACPI000C",
+            "ACPI Path": "\\_SB.PAGD"
+        },
+        "\u0414\u0438\u0441\u043f\u0435\u0442\u0447\u0435\u0440 \u0442\u043e\u043c\u043e\u0432": {
+            "Bus Type": "ROOT",
+            "Device": "VOLMGR"
+        },
+        "Intel(R) Serial IO I2C Host Controller - A36A": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A36A",
+            "Subsystem ID": "127E1462",
+            "PCI Path": "PciRoot(0x0)/Pci(0x15,0x2)",
+            "ACPI Path": "\\_SB.PCI0.I2C2"
+        },
+        "\u0411\u0430\u0437\u043e\u0432\u044b\u0439 \u0432\u0438\u0434\u0435\u043e\u0434\u0440\u0430\u0439\u0432\u0435\u0440 (\u041c\u0430\u0439\u043a\u0440\u043e\u0441\u043e\u0444\u0442)": {
+            "Bus Type": "ROOT",
+            "Device": "BASICDISPLAY"
+        },
+        "\u0422\u0435\u0440\u043c\u0430\u043b\u044c\u043d\u0430\u044f \u0437\u043e\u043d\u0430 ACPI": {
+            "Bus Type": "ACPI",
+            "Device": "THERMALZONE",
+            "ACPI Path": "\\_SB.THRM"
+        },
+        "\u041a\u043d\u043e\u043f\u043a\u0430 \u0441\u043f\u044f\u0449\u0435\u0433\u043e \u0440\u0435\u0436\u0438\u043c\u0430 ACPI": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C0E",
+            "ACPI Path": "\\_SB.SLPB"
+        },
+        "\u0418\u043d\u0442\u0435\u0440\u0444\u0435\u0439\u0441 \u0443\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u044f \u0434\u043b\u044f ACPI Microsoft Windows_#2": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C14",
+            "ACPI Path": "\\_SB.PCI0.LPCB.EC__.SCM0"
+        },
+        "CMOS \u0441\u0438\u0441\u0442\u0435\u043c\u044b \u0438 \u0447\u0430\u0441\u044b \u0440\u0435\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u0432\u0440\u0435\u043c\u0435\u043d\u0438": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0B00",
+            "ACPI Path": "\\_SB.PCI0.LPCB.RTC_"
+        },
+        "\u0414\u0440\u0430\u0439\u0432\u0435\u0440 \u0438\u043d\u0444\u0440\u0430\u0441\u0442\u0440\u0443\u043a\u0442\u0443\u0440\u044b \u0432\u0438\u0440\u0442\u0443\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438 Microsoft Hyper-V": {
+            "Bus Type": "ROOT",
+            "Device": "VID"
+        },
+        "Intel(R) PCI Express Root Port #13 - A334": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A334",
+            "Subsystem ID": "127E1462",
+            "PCI Path": "PciRoot(0x0)/Pci(0x1d,0x4)",
+            "ACPI Path": "\\_SB.PCI0.RP13"
+        },
+        "\u0412\u044b\u0441\u043e\u043a\u043e\u0442\u043e\u0447\u043d\u044b\u0439 \u0442\u0430\u0439\u043c\u0435\u0440 \u0441\u043e\u0431\u044b\u0442\u0438\u0439": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0103",
+            "ACPI Path": "\\_SB.PCI0.LPCB.HPET"
+        },
+        "\u041f\u0435\u0440\u0435\u0447\u0438\u0441\u043b\u0438\u0442\u0435\u043b\u044c \u043a\u043e\u043c\u043f\u043e\u0437\u0438\u0442\u043d\u043e\u0439 \u0448\u0438\u043d\u044b": {
+            "Bus Type": "ROOT",
+            "Device": "COMPOSITEBUS"
+        },
+        "\u041f\u0435\u0440\u0435\u0447\u0438\u0441\u043b\u0438\u0442\u0435\u043b\u044c \u0432\u0438\u0440\u0442\u0443\u0430\u043b\u044c\u043d\u044b\u0445 \u0434\u0438\u0441\u043a\u043e\u0432 (\u041c\u0430\u0439\u043a\u0440\u043e\u0441\u043e\u0444\u0442)": {
+            "Bus Type": "ROOT",
+            "Device": "VDRVROOT"
+        },
+        "\u041f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0440\u0443\u0435\u043c\u044b\u0439 \u043a\u043e\u043d\u0442\u0440\u043e\u043b\u043b\u0435\u0440 \u043f\u0440\u0435\u0440\u044b\u0432\u0430\u043d\u0438\u0439": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0000",
+            "ACPI Path": "\\_SB.PCI0.LPCB.IPIC"
+        },
+        "Intel(R) SPI (flash) Controller - A324": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A324",
+            "Subsystem ID": "127E1462",
+            "PCI Path": "PciRoot(0x0)/Pci(0x1f,0x5)"
+        },
+        "Intel(R) Watchdog Timer Driver (Intel(R) WDT)": {
+            "Bus Type": "ACPI",
+            "Device": "INT3F0D",
+            "ACPI Path": "\\_SB.PCI0.LPCB.CWDT"
+        },
+        "\u0420\u0435\u0441\u0443\u0440\u0441\u044b \u0441\u0438\u0441\u0442\u0435\u043c\u043d\u043e\u0439 \u043f\u043b\u0430\u0442\u044b_#3": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C02",
+            "ACPI Path": "\\_SB.PCI0.PRRE"
+        },
+        "Intel(R) Host Bridge/DRAM Registers - 3EC4": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-3EC4",
+            "Subsystem ID": "127E1462",
+            "PCI Path": "PciRoot(0x0)/Pci(0x0,0x0)"
+        },
+        "Intel(R) Management Engine Interface ": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A360",
+            "Subsystem ID": "127E1462",
+            "PCI Path": "PciRoot(0x0)/Pci(0x16,0x0)",
+            "ACPI Path": "\\_SB.PCI0.HECI"
+        },
+        "Intel(R) Serial IO I2C Host Controller - A368": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A368",
+            "Subsystem ID": "127E1462",
+            "PCI Path": "PciRoot(0x0)/Pci(0x15,0x0)",
+            "ACPI Path": "\\_SB.PCI0.I2C0"
+        },
+        "UMBus \u043f\u0435\u0440\u0435\u0447\u0438\u0441\u043b\u0438\u0442\u0435\u043b\u044c \u043a\u043e\u0440\u043d\u0435\u0432\u043e\u0439 \u0448\u0438\u043d\u044b": {
+            "Bus Type": "ROOT",
+            "Device": "UMBUS"
+        },
+        "\u0414\u0440\u0430\u0439\u0432\u0435\u0440 \u0432\u044b\u043d\u0435\u0441\u0435\u043d\u0438\u044f \u0440\u0435\u0448\u0435\u043d\u0438\u044f \u043f\u043e \u043e\u043f\u043b\u0430\u0442\u0435": {
+            "Bus Type": "ROOT",
+            "Device": "CAD"
+        },
+        "\u0418\u043d\u0442\u0435\u0440\u0444\u0435\u0439\u0441 \u0443\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u044f \u0434\u043b\u044f ACPI Microsoft Windows_#3": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C14",
+            "ACPI Path": "\\_SB.WFDE"
+        },
+        "Intel(R) Thermal Subsystem - A379": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A379",
+            "Subsystem ID": "127E1462",
+            "PCI Path": "PciRoot(0x0)/Pci(0x12,0x0)"
+        },
+        "\u0418\u043d\u0442\u0435\u0440\u0444\u0435\u0439\u0441 \u0443\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u044f \u0434\u043b\u044f ACPI Microsoft Windows_#4": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C14",
+            "ACPI Path": "\\_SB.WFTE"
+        },
+        "PCI Express Root Complex": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0A08",
+            "ACPI Path": "\\_SB.PCI0"
+        },
+        "Intel(R) 300 Series Chipset Family LPC Controller (HM370) - A30D": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A30D",
+            "Subsystem ID": "127E1462",
+            "PCI Path": "PciRoot(0x0)/Pci(0x1f,0x0)",
+            "ACPI Path": "\\_SB.PCI0.LPCB"
+        },
+        "\u0421\u0442\u0430\u043d\u0434\u0430\u0440\u0442\u043d\u044b\u0439 \u043a\u043e\u043d\u0442\u0440\u043e\u043b\u043b\u0435\u0440 PCI \u2014 \u041e\u0417\u0423": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A36F",
+            "Subsystem ID": "72708086",
+            "PCI Path": "PciRoot(0x0)/Pci(0x14,0x2)"
+        },
+        "\u041a\u043d\u043e\u043f\u043a\u0430 \u043f\u0438\u0442\u0430\u043d\u0438\u044f ACPI": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C0C",
+            "ACPI Path": "\\_SB.PWRB"
+        },
+        "Microsoft ACPI-\u0441\u043e\u0432\u043c\u0435\u0441\u0442\u0438\u043c\u0430\u044f \u0441\u0438\u0441\u0442\u0435\u043c\u0430": {
+            "Bus Type": "ACPI_HAL",
+            "Device": "PNP0C08"
+        },
+        "\u0411\u0430\u0437\u043e\u0432\u044b\u0439 \u0434\u0440\u0430\u0439\u0432\u0435\u0440 \u043e\u0442\u0440\u0438\u0441\u043e\u0432\u043a\u0438 (\u041c\u0430\u0439\u043a\u0440\u043e\u0441\u043e\u0444\u0442)": {
+            "Bus Type": "ROOT",
+            "Device": "BASICRENDER"
+        },
+        "\u0410\u0440\u0438\u0444\u043c\u0435\u0442\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u0441\u043e\u043f\u0440\u043e\u0446\u0435\u0441\u0441\u043e\u0440": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C04",
+            "ACPI Path": "\\_SB.PCI0.LPCB.MATH"
+        },
+        "Microsoft UEFI-\u0441\u043e\u0432\u043c\u0435\u0441\u0442\u0438\u043c\u0430\u044f \u0441\u0438\u0441\u0442\u0435\u043c\u0430": {
+            "Bus Type": "ACPI_HAL",
+            "Device": "UEFI"
+        },
+        "\u041a\u043e\u043d\u0442\u0440\u043e\u043b\u043b\u0435\u0440 High Definition Audio (Microsoft)": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A348",
+            "Subsystem ID": "127E1462",
+            "PCI Path": "PciRoot(0x0)/Pci(0x1f,0x3)",
+            "ACPI Path": "\\_SB.PCI0.HDAS"
+        },
+        "\u0420\u0435\u0441\u0443\u0440\u0441\u044b \u0441\u0438\u0441\u0442\u0435\u043c\u043d\u043e\u0439 \u043f\u043b\u0430\u0442\u044b_#4": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C02",
+            "ACPI Path": "\\_SB.PCI0.SRRE"
+        },
+        "\u0424\u0438\u043a\u0441\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u0430\u044f \u0444\u0443\u043d\u043a\u0446\u0438\u043e\u043d\u0430\u043b\u044c\u043d\u0430\u044f \u043a\u043d\u043e\u043f\u043a\u0430 ACPI": {
+            "Bus Type": "ACPI",
+            "Device": "FIXEDBUTTON"
+        },
+        "Intel(R) SMBus - A323": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A323",
+            "Subsystem ID": "127E1462",
+            "PCI Path": "PciRoot(0x0)/Pci(0x1f,0x4)",
+            "ACPI Path": "\\_SB.PCI0.SBUS"
+        },
+        "Intel(R) Xeon(R) E3 - 1200/1500 v5/6th Gen Intel(R) Core(TM) PCIe Controller (x16) - 1901": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-1901",
+            "Subsystem ID": "127E1462",
+            "PCI Path": "PciRoot(0x0)/Pci(0x1,0x0)",
+            "ACPI Path": "\\_SB.PCI0.PEG0"
+        },
+        "\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0430\u0435\u043c\u044b\u0439 \u043c\u043e\u0434\u0443\u043b\u044c \u0443\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u044f \u043f\u0438\u0442\u0430\u043d\u0438\u0435\u043c Intel(R)": {
+            "Bus Type": "ACPI",
+            "Device": "INT33A1",
+            "ACPI Path": "\\_SB.PEPD"
+        },
+        "\u0420\u0435\u0441\u0443\u0440\u0441\u044b \u0441\u0438\u0441\u0442\u0435\u043c\u043d\u043e\u0439 \u043f\u043b\u0430\u0442\u044b_#5": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C02",
+            "ACPI Path": "\\_SB.PCI0.IOTR"
+        },
+        "Intel(R) PCI Express Root Port #9 - A330": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A330",
+            "Subsystem ID": "127E1462",
+            "PCI Path": "PciRoot(0x0)/Pci(0x1d,0x0)",
+            "ACPI Path": "\\_SB.PCI0.RP09"
+        },
+        "\u041a\u0440\u044b\u0448\u043a\u0430 ACPI": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C0D",
+            "ACPI Path": "\\_SB.PCI0.LPCB.EC__.LID0"
+        },
+        "\u041f\u0435\u0440\u0435\u0447\u0438\u0441\u043b\u0438\u0442\u0435\u043b\u044c \u0432\u0438\u0440\u0442\u0443\u0430\u043b\u044c\u043d\u044b\u0445 \u0441\u0435\u0442\u0435\u0432\u044b\u0445 \u0430\u0434\u0430\u043f\u0442\u0435\u0440\u043e\u0432 NDIS": {
+            "Bus Type": "ROOT",
+            "Device": "NDISVIRTUALBUS"
+        },
+        "\u0412\u0441\u0442\u0440\u043e\u0435\u043d\u043d\u044b\u0439 \u043a\u043e\u043d\u0442\u0440\u043e\u043b\u043b\u0435\u0440 Microsoft, \u0441\u043e\u043e\u0442\u0432\u0435\u0442\u0441\u0442\u0432\u0443\u044e\u0449\u0438\u0439 \u0441\u0442\u0430\u043d\u0434\u0430\u0440\u0442\u0443 ACPI": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0C09",
+            "ACPI Path": "\\_SB.PCI0.LPCB.EC__"
+        },
+        "\u0421\u0438\u0441\u0442\u0435\u043c\u043d\u044b\u0439 \u0442\u0430\u0439\u043c\u0435\u0440": {
+            "Bus Type": "ACPI",
+            "Device": "PNP0100",
+            "ACPI Path": "\\_SB.PCI0.LPCB.TIMR"
+        },
+        "Intel(R) Serial IO GPIO Host Controller - INT3450": {
+            "Bus Type": "ACPI",
+            "Device": "INT3450",
+            "ACPI Path": "\\_SB.PCI0.GPI0"
+        },
+        "Intel(R) PCI Express Root Port #14 - A335": {
+            "Bus Type": "PCI",
+            "Device ID": "8086-A335",
+            "Subsystem ID": "127E1462",
+            "PCI Path": "PciRoot(0x0)/Pci(0x1d,0x5)",
+            "ACPI Path": "\\_SB.PCI0.RP14"
+        },
+        "\u0414\u0440\u0430\u0439\u0432\u0435\u0440 Microsoft System Management BIOS": {
+            "Bus Type": "ROOT",
+            "Device": "MSSMBIOS"
+        },
+        "\u041f\u0435\u0440\u0435\u0447\u0438\u0441\u043b\u0438\u0442\u0435\u043b\u044c \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u043d\u044b\u0445 \u0443\u0441\u0442\u0440\u043e\u0439\u0441\u0442\u0432 Plug and Play": {
+            "Bus Type": "ROOT",
+            "Device": "SYSTEM"
+        },
+        "\u0428\u0438\u043d\u0430 \u043f\u0435\u0440\u0435\u043d\u0430\u043f\u0440\u0430\u0432\u0438\u0442\u0435\u043b\u044f \u0443\u0441\u0442\u0440\u043e\u0439\u0441\u0442\u0432 \u0443\u0434\u0430\u043b\u0435\u043d\u043d\u044b\u0445 \u0440\u0430\u0431\u043e\u0447\u0438\u0445 \u0441\u0442\u043e\u043b\u043e\u0432": {
+            "Bus Type": "ROOT",
+            "Device": "RDPBUS"
+        }
+    }
+}
