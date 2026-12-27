@@ -1,107 +1,91 @@
-# ACPI-аудит — MSI GF63 Thin 9RCX (UHD 630, SSDT-UHD630)
+# ACPI audit — SSDT-UHD630 (MSI GF63 Thin 9RCX)
 
-## Статус: ЗАВЕРШЁН
+## Status
 
-Все проверки проведены. SSDT-UHD630.FIXED.aml скомпилирован и верифицирован, но оставлен в отключённом состоянии из-за отсутствия безопасного способа добавления свойств через _DSM.
+**ASL source corrected. Firmware namespace preliminarily inspected. AML compilation and target-machine validation are still pending.**
 
-## Инструмент
+The corrected source is `SSDT-UHD630.dsl`. The old `SSDT-UHD630.aml` is a prototype and must not be enabled. Its embedded ASL indicates the wrong root-level `Device (GFX0)` construction rather than an extension of the firmware device at `\\_SB.PCI0.GFX0`.
 
-- **ACPICA iASL версия 20250807**
-- Путь: `C:\Users\Сергей\Downloads\iasl-win-20250807\iasl.exe`
-- Источник: https://github.com/open-acpica/acpica/releases/tag/20250807
+## Exact firmware dump examined
 
-## Дамп
+The supplied `ACPI.zip` contains DSDT and six SSDTs, plus the other ACPI tables. Its Report.json identifies:
 
-- `ACPI/` — BIOS E16R3IMS.309, дата 26.03.2020
-- Таблицы десассемблированы: `dsdt.dsl`, `ssdt1.dsl`…`ssdt6.dsl`
-- DSDT: `MSI_NB MEGABOOK`, OEM ID `INTL`, дата 20160527
+- Laptop: MICRO-STAR GF63 THIN 9RCX
+- BIOS: E16R3IMS.309, 2020-03-26
+- Intel UHD Graphics 630: PCI 00:02.0, ACPI path `\\_SB.PCI0.GFX0`
 
-## Пространство имён ACPI (из dsdt.dsl)
+Archive SHA-256:
+`a9aeda1d05df6ed57770a386e8a0fe68f892c05f7182009209777bd16c99109d`
 
-### Устройство iGPU (Intel UHD 630)
-```
-Device (GFX0)        // _SB.PCI0.GFX0, PCI 00:02.0 (_ADR = 0x00020000)
-{
-    Name (_ADR, 0x00020000)
-}
-Scope (_SB.PCI0.GFX0)
-{
-    Method (_DEP, 0, NotSerialized)  // только зависимости
-}
-```
+Relevant table SHA-256 values:
 
-### Устройство dGPU (NVIDIA GTX 1050 Ti)
-```
-Device (PEG0)        // _SB.PCI0.PEG0
-{
-    Device (PEGP)    // _SB.PCI0.PEG0.PEGP
-    {
-        Name (_ADR, Zero)
-    }
-}
-```
+- DSDT: `b7515a8faed042fd2d5dfdd98128975d8ca4251d5c95972ae056b4e200a26d89`
+- SSDT1 (OEM ID SaSsdt, table ID SaSsdt): `3df31aa504784b7a24327d6a9c474e81ffe58b86701dac40ceaac49a24cf312a`
+- SSDT6 (OEM ID OptRef, table ID OptTabl): `7771f9d4c9605e7ee8c85981d145bd7c08b22f362454796df5d05660fb3688f9`
 
-## КРИТИЧЕСКОЕ ОТКРЫТИЕ: OEM _DSM на GFX0 уже существует
+## Preliminary raw-AML namespace findings
 
-Найдено в `ACPI/ssdt1.dsl` (строка 2592):
+The following is a manual inspection of AML package/declaration bytes, not a substitute for ACPICA's full disassembler and namespace validation:
 
-```
-Scope (\_SB.PCI0.GFX0)
-{
-    Method (_DSM, 4, Serialized)
-    {
-        If ((Arg0 == ToUUID ("3e5b41c6-eb1d-4260-9d15-c71fbadae414")))
-        {
-            Switch (ToInteger (Arg2))
-            {
-                Case (Zero):    Return (0x0001E7FF)  // iGfx Supported Functions Bitmap
-                Case (One):     ...                   // Adapter Power State Notification
-                Case (0x02-0x10): ...                 // разные уведомления дисплея/питания
-            }
-        }
-        Return (Buffer (One) { 0x00 })
-    }
-}
-```
+1. DSDT declares `Device (GFX0)` under `\\_SB.PCI0`, with `_ADR = 0x00020000`.
+2. The nearby DSDT `_DSM` is inside child device `B0D4`, not directly on `GFX0`.
+3. SSDT1 declares a `_DSM` under `\\_SB.PCI0.GFX0.PARM`, not directly on `GFX0`.
+4. SSDT6 contains an `External` declaration for `\\_SB.PCI0.GFX0._DSM` as a four-argument method. The table also has a method on the PEGP side that uses this reference.
+5. The raw declaration scan did not identify a firmware definition of `\\_SB.PCI0.GFX0._DSM` in the supplied DSDT/SSDT set. This is a strong indication that the new method is not duplicating an existing direct GFX0._DSM, but it still needs confirmation from a complete `iasl -da` disassembly.
 
-Также `ssdt6.dsl` строка 27 явно ссылается:
-```
-External (_SB_.PCI0.GFX0._DSM, MethodObj)  // 4 Arguments
-```
+This finding is important: the new GFX0._DSM may also satisfy an existing firmware SSDT external reference. Do not remove or rewrite the PEGP-side logic as part of this task.
 
-## Вывод
+## Corrections made to ASL source
 
-**Добавлять второй _DSM на GFX0 нельзя** — конфликт пространства имён ACPI.
-**Все свойства инжекции фреймбуфера оставлены в `config.plist` → `DeviceProperties`.**
+1. Replaced the erroneous root-level `Device (GFX0)` declaration with:
+   - `External (\\_SB.PCI0.GFX0, DeviceObj)`
+   - `Scope (\\_SB.PCI0.GFX0)`
+2. Replaced the incorrect `Unicode (" ")` value for `framebuffer-con2-flags` with a four-byte buffer `20 00 00 00`.
+3. Preserved all 18 key/value pairs currently present in the IGPU DeviceProperties block, including:
+   - `AAPL,slot-name`
+   - `device_type`
+   - backlight and AGDC properties
+   - connector 1 and connector 2 properties
+   - framebuffer patch/port count and RPS control
+4. Added the conventional function-0 query response to `_DSM`; the property package is returned for other function requests.
+5. Did not invent `AAPL,ig-platform-id`; it is not present in the inspected IGPU DeviceProperties dictionary.
 
-## Исправленная таблица
+The package contains 36 elements (18 key/value pairs).
 
-- Исходник: `Research/Graphics/UHD630/ACPI-Audit/SSDT-UHD630-FIXED.dsl`
-- AML: `Research/Graphics/UHD630/ACPI-Audit/SSDT-UHD630-FIXED.aml` (74 байта)
-- Компиляция: 0 ошибок, 0 предупреждений
-- Структура: `Scope (\_SB.PCI0.GFX0)` + `External` (без дубликата Device, без _DSM)
-- Статус в config.plist: `Enabled = false` (не загружается OpenCore)
-- Функциональная нагрузка: нет (пустое тело Scope) — properties остаются в DeviceProperties
+## CI compilation path
 
-## Старые проблемы (исправлены)
+A GitHub Actions workflow was added at `.github/workflows/validate-uhd630-ssdt.yml`. It is restricted to the `tahoe` branch, installs ACPICA tools on an Ubuntu runner, compiles the DSL, disassembles the produced AML, checks the namespace/method/property markers, and uploads the compiler output and checksums as an artifact.
 
-| Проблема в старом SSDT-UHD630.aml | Решение |
-|-----------------------------------|---------|
-| `Device (GFX0)` — дубликат существующего устройства | `Scope (\_SB.PCI0.GFX0)` |
-| Собственный `_DSM` — конфликт с OEM _DSM | Удалён |
-| `_ADR` — уже есть в DSDT | Удалён |
-| `framebuffer-con2-flags` — неверное толкование в десассемблере | Dokumentiert в REPORT.md |
+The workflow has been committed, but no completed run or artifact has yet been returned. Therefore compilation is not yet claimed as successful.
 
-## Файлы в Research/Graphics/UHD630/ACPI-Audit/
+## OpenCore safety state
 
-- `SSDT-UHD630-FIXED.dsl` — исправленный исходник
-- `SSDT-UHD630-FIXED.aml` — скомпилированная таблица (disabled)
-- `REPORT.md` — полный отчёт аудита
-- `DECOMPILE.md` — результаты обратной декомпиляции
-- `COMPILATION_LOG.txt` — журнал компиляции
-- `SHA256SUMS.txt` — контрольные суммы
-- `TOOLS.md` — версии инструментов
+- `SSDT-UHD630.aml` remains `Enabled = false` in `EFI/OC/config.plist`.
+- All 18 original IGPU DeviceProperties remain intact.
+- Boot argument `-wegnoegpu` remains unchanged.
+- `csr-active-config` remains `AAAAAA==` (SIP fully enabled).
+- No existing ACPI table or other kext/config entry was changed by this task.
 
-## Ветка
+## Required before any AML can be approved
 
-`tahoe` (main не изменён)
+1. Obtain a successful CI build using ACPICA `iasl`.
+2. Review all compiler warnings and errors.
+3. Review the round-trip disassembly and confirm the exact method path
+   `\\_SB.PCI0.GFX0._DSM`, four arguments, package length, strings, and all buffer bytes.
+4. Disassemble the supplied DSDT and all six SSDTs together with `iasl -da`; verify no duplicate direct `GFX0._DSM` definition or namespace collision.
+5. Confirm the SSDT6 external reference resolves as expected.
+6. Only after static validation, copy the rebuilt AML into `EFI/OC/ACPI/SSDT-UHD630.aml`; keep it disabled until machine testing.
+7. Test boot, IGPU recognition, acceleration, internal panel, brightness, sleep/wake, and HDMI behavior on the target laptop.
+
+## Hardware limitation
+
+The physical HDMI connector is reported to be wired through the NVIDIA dGPU. An UHD 630 property SSDT cannot reroute that connector or supply a macOS driver for the GTX 1050 Ti. Do not remove `-wegnoegpu` as part of this work.
+
+## Changed files
+
+- `Research/Graphics/UHD630/SSDT-UHD630.dsl` — corrected source.
+- `Research/Graphics/UHD630/ACPI_AUDIT.md` — this audit.
+- `Research/Graphics/UHD630/README.md` — current state and safety notes.
+- `.github/workflows/validate-uhd630-ssdt.yml` — reproducible CI compile/round-trip check.
+
+No compiled AML is claimed or delivered by this change.
