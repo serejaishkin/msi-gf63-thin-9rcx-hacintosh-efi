@@ -18,7 +18,7 @@ DefinitionBlock ("", "SSDT", 2, "MSI_NB", "UHD630", 0x00000000)
 {
     External (_SB_.PCI0.GFX0, DeviceObj)
 
-    Scope (\\_SB.PCI0.GFX0)
+    Scope (\_SB.PCI0.GFX0)
     {
     }
 }
