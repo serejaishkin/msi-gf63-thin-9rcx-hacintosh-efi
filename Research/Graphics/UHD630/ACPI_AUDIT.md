@@ -2,7 +2,7 @@
 
 ## Final decision
 
-**The firmware already defines an OEM `_DSM` directly on `\\_SB.PCI0.GFX0` in OEM SSDT1. Do not add a second `_DSM`. Keep all 18 graphics properties in OpenCore DeviceProperties.**
+**The firmware already defines an OEM `_DSM` directly on `\_SB.PCI0.GFX0` in OEM SSDT1. Do not add a second `_DSM`. Keep all 18 graphics properties in OpenCore DeviceProperties.**
 
 The full ACPI set was disassembled by the local ACPICA iASL 20250807 tool, as recorded in `ACPI-Audit/REPORT.md`, `DECOMPILE.md`, and `COMPILATION_LOG.txt`. The OEM method handles power/display notifications under UUID `3e5b41c6-eb1d-4260-9d15-c71fbadae414`; OEM SSDT6 also references the four-argument method.
 
@@ -13,7 +13,7 @@ A previous raw-byte scan in this audit missed the OEM method because it did not 
 `ACPI-Audit/SSDT-UHD630-FIXED.dsl` compiles to the 74-byte `SSDT-UHD630-FIXED.aml`. It only declares:
 
 - `External (_SB_.PCI0.GFX0, DeviceObj)`
-- `Scope (\\_SB.PCI0.GFX0)`
+- `Scope (\_SB.PCI0.GFX0)`
 
 The scope is empty. The table has no functional payload, adds no properties, does not redefine `_ADR`, and does not add a second `_DSM`. Keep it out of the production EFI; it is retained as a verified structural example only.
 
