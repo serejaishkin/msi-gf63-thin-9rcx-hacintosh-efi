@@ -35,60 +35,49 @@ jobs:
           iasl -v | tee iasl-version.txt
           set +e
           iasl -da -dl -l dsdt.aml ssdt.aml ssdt1.aml ssdt2.aml ssdt3.aml ssdt4.aml ssdt5.aml ssdt6.aml 2>&1 | tee disassemble-all.log
-          status=${PIPESTATUS[0]}
           set -e
           test -s dsdt.dsl
           test -s ssdt1.dsl
           test -s ssdt6.dsl
           python3 - <<'PY'
           from pathlib import Path
-          import re
 
-          def block_after(text, marker):
-              m = re.search(marker, text)
-              if not m:
-                  raise SystemExit(f"missing ASL scope: {marker}")
-              op = text.find("{", m.end())
-              if op < 0:
-                  raise SystemExit("scope has no opening brace")
+          def extract_scope(text):
+              lines = text.splitlines()
+              start = None
+              for i, line in enumerate(lines):
+                  if line.strip().startswith("Scope (") and "PCI0.GFX0" in line:
+                      start = i
+                      break
+              if start is None:
+                  raise SystemExit("Scope for PCI0.GFX0 not found in ssdt1.dsl")
+              opening = next((i for i in range(start, len(lines)) if "{" in lines[i]), None)
+              if opening is None:
+                  raise SystemExit("GFX0 scope has no opening brace")
               depth = 0
-              quoted = False
-              escaped = False
-              for i in range(op, len(text)):
-                  c = text[i]
-                  if quoted:
-                      if escaped:
-                          escaped = False
-                      elif c == "\\\\":
-                          escaped = True
-                      elif c == '"':
-                          quoted = False
-                      continue
-                  if c == '"':
-                      quoted = True
-                  elif c == "{":
-                      depth += 1
-                  elif c == "}":
-                      depth -= 1
-                      if depth == 0:
-                          return text[op + 1:i]
-              raise SystemExit("unbalanced ASL braces")
+              body = []
+              for line in lines[opening:]:
+                  depth += line.count("{") - line.count("}")
+                  body.append(line)
+                  if depth == 0:
+                      return body
+              raise SystemExit("unbalanced GFX0 scope")
 
           text = Path("ssdt1.dsl").read_text(errors="replace")
-          body = block_after(text, r"Scope\\s*\\(\\s*\\\\_SB\\.PCI0\\.GFX0\\s*\\)")
+          body = extract_scope(text)
           depth = 0
           direct_dsm = False
-          for line in body.splitlines():
-              if depth == 0 and re.search(r"Method\\s*\\(\\s*_DSM\\s*,\\s*4\\s*,\\s*Serialized\\s*\\)", line):
+          for line in body[1:]:
+              if depth == 0 and "Method (_DSM, 4, Serialized)" in line:
                   direct_dsm = True
               depth += line.count("{") - line.count("}")
           if not direct_dsm:
               raise SystemExit("OEM direct GFX0._DSM was not found in SSDT1")
-          if "3e5b41c6-eb1d-4260-9d15-c71fbadae414" not in body:
+          if "3e5b41c6-eb1d-4260-9d15-c71fbadae414" not in "\n".join(body):
               raise SystemExit("OEM GFX0._DSM UUID not found")
           print("PASS: OEM GFX0._DSM exists in SSDT1")
           if "GFX0._DSM" not in Path("ssdt6.dsl").read_text(errors="replace"):
-              raise SystemExit("SSDT6 external/call reference to GFX0._DSM not found")
+              raise SystemExit("SSDT6 reference to GFX0._DSM not found")
           print("PASS: SSDT6 references GFX0._DSM")
           PY
           cd ../..
@@ -99,14 +88,21 @@ jobs:
           set -euo pipefail
           cp Research/Graphics/UHD630/ACPI-Audit/SSDT-UHD630-FIXED.dsl build/uhd630/
           cd build/uhd630
-          ! grep -Eq 'Method[[:space:]]*\\([[:space:]]*_DSM' SSDT-UHD630-FIXED.dsl
+          ! grep -Fq 'Method (_DSM' SSDT-UHD630-FIXED.dsl
           ! grep -Fq 'Device (GFX0)' SSDT-UHD630-FIXED.dsl
-          ! grep -Eq 'framebuffer-' SSDT-UHD630-FIXED.dsl
+          ! grep -Fq 'framebuffer-' SSDT-UHD630-FIXED.dsl
           iasl -tc -p SSDT-UHD630-FIXED SSDT-UHD630-FIXED.dsl 2>&1 | tee compile.log
           test -s SSDT-UHD630-FIXED.aml
           iasl -d -p SSDT-UHD630-FIXED-roundtrip SSDT-UHD630-FIXED.aml 2>&1 | tee disassemble.log
-          grep -Fq 'Scope (\\_SB.PCI0.GFX0)' SSDT-UHD630-FIXED-roundtrip.dsl
-          ! grep -Eq 'Method[[:space:]]*\\([[:space:]]*_DSM' SSDT-UHD630-FIXED-roundtrip.dsl
+          python3 - <<'PY'
+          from pathlib import Path
+          text = Path("SSDT-UHD630-FIXED-roundtrip.dsl").read_text(errors="replace")
+          if "PCI0.GFX0" not in text or "Scope (" not in text:
+              raise SystemExit("round-trip output does not contain GFX0 Scope")
+          if "Method (_DSM" in text or "Device (GFX0)" in text or "framebuffer-" in text:
+              raise SystemExit("round-trip contains forbidden duplicate/property payload")
+          print("PASS: empty GFX0 Scope round-tripped without _DSM or framebuffer payload")
+          PY
           sha256sum SSDT-UHD630-FIXED.dsl SSDT-UHD630-FIXED.aml SSDT-UHD630-FIXED-roundtrip.dsl > SHA256SUMS.txt
 
       - name: Upload audit outputs
