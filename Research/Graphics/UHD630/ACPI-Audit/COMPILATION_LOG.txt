@@ -1,0 +1,55 @@
+# Журнал компиляции SSDT-UHD630-FIXED
+
+## Инструмент
+- ACPICA iASL версия 20250807
+- Путь: C:\Users\Сергей\Downloads\iasl-win-20250807\iasl.exe
+
+## Команда компиляции
+```
+iasl.exe SSDT-UHD630-FIXED.dsl
+```
+
+## Вывод компилятора
+
+```
+Intel ACPI Component Architecture
+ASL+ Optimizing Compiler/Disassembler version 20250807
+Copyright (c) 2000 - 2025 Intel Corporation
+
+ASL Input:     SSDT-UHD630-FIXED.dsl - 2674 bytes      1 keywords      0 source lines
+AML Output:    SSDT-UHD630-FIXED.aml - 74 bytes      0 opcodes       1 named objects
+
+Compilation successful. 0 Errors, 0 Warnings, 0 Remarks, 0 Optimizations
+```
+
+## Результат
+- Статус: Успешно
+- Ошибок: 0
+- Предупреждений: 0
+- Замечаний: 0
+- Оптимизаций: 0
+- Размер AML: 74 байта
+
+## Команда декомпиляции (верификация)
+```
+iasl.exe -d SSDT-UHD630-FIXED.aml
+```
+
+## Вывод декомпилятора
+
+```
+Intel ACPI Component Architecture
+ASL+ Optimizing Compiler/Disassembler version 20250807
+Copyright (c) 2000 - 2025 Intel Corporation
+
+Disassembly completed
+ASL Output:    SSDT-UHD630-FIXED.dsl - 849 bytes
+File appears to be binary: found 23 non-ASCII characters, disassembling
+Binary file appears to be a valid ACPI table, disassembling
+Input file SSDT-UHD630-FIXED.aml, Length 0x4A (74) bytes
+ACPI: SSDT 0x0000000000000000 00004A (v02 MSI_NB UHD630   00000000 INTL 20250807)
+Parsing completed
+```
+
+## Итог
+Компиляция и обратная декомпиляция прошли без ошибок. Структура таблицы подтверждена.

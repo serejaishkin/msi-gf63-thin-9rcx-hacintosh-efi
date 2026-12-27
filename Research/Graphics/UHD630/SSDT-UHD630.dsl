@@ -5,7 +5,7 @@
  * 
  * Disassembling to symbolic ASL+ operators
  *
- * Disassembly of SSDT-UHD630.aml
+ * Disassembly of Research/Graphics/UHD630/SSDT-UHD630.aml
  *
  * Original Table Header:
  *     Signature        "SSDT"

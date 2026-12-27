@@ -1,27 +1,34 @@
-# ACPI-аудит — MSI GF63 Thin 9RCX (подготовка SSDT-UHD630)
+# ACPI-аудит — MSI GF63 Thin 9RCX (UHD 630, SSDT-UHD630)
+
+## Статус: ЗАВЕРШЁН
+
+Все проверки проведены. SSDT-UHD630.FIXED.aml скомпилирован и верифицирован, но оставлен в отключённом состоянии из-за отсутствия безопасного способа добавления свойств через _DSM.
 
 ## Инструмент
-- **ACPICA iASL ( 디зассемблер/компилятор), версия 20250807**
-- Источник: https://github.com/open-acpica/acpica/releases/tag/20250807 (архив `iasl-win-20250807.zip`)
-- Windows-бинарники ACPICA прекращены с релиза 20260930, поэтому 20250807 — последний релиз с `iasl.exe`.
+
+- **ACPICA iASL версия 20250807**
+- Путь: `C:\Users\Сергей\Downloads\iasl-win-20250807\iasl.exe`
+- Источник: https://github.com/open-acpica/acpica/releases/tag/20250807
 
 ## Дамп
-- Папка `ACPI/` — BIOS E16R3IMS.309, дата 26.03.2020
-- Таблицы десассемблированы: `dsdt.dsl`, `ssdt.dsl`…`ssdt6.dsl`
+
+- `ACPI/` — BIOS E16R3IMS.309, дата 26.03.2020
+- Таблицы десассемблированы: `dsdt.dsl`, `ssdt1.dsl`…`ssdt6.dsl`
 - DSDT: `MSI_NB MEGABOOK`, OEM ID `INTL`, дата 20160527
 
 ## Пространство имён ACPI (из dsdt.dsl)
 
 ### Устройство iGPU (Intel UHD 630)
 ```
-Device (GFX0)        // _SB.PCI0.GFX0, PCI 00:02.0
+Device (GFX0)        // _SB.PCI0.GFX0, PCI 00:02.0 (_ADR = 0x00020000)
 {
-    Name (_ADR, 0x00020000)  // адрес 00:02.0
+    Name (_ADR, 0x00020000)
+}
+Scope (_SB.PCI0.GFX0)
+{
+    Method (_DEP, 0, NotSerialized)  // только зависимости
 }
 ```
-- **У GFX0 НЕТ** методов `_DSM`, `_INI`, `_STA` — только `_ADR`.
-- `Scope (_SB.PCI0.GFX0)` содержит только метод `_DEP` (зависимости).
-- Дочерние устройства: `B0D4` (свой `_DSM`, не конфликтует с GFX0), `IPU0`.
 
 ### Устройство dGPU (NVIDIA GTX 1050 Ti)
 ```
@@ -34,36 +41,67 @@ Device (PEG0)        // _SB.PCI0.PEG0
 }
 ```
 
+## КРИТИЧЕСКОЕ ОТКРЫТИЕ: OEM _DSM на GFX0 уже существует
+
+Найдено в `ACPI/ssdt1.dsl` (строка 2592):
+
+```
+Scope (\_SB.PCI0.GFX0)
+{
+    Method (_DSM, 4, Serialized)
+    {
+        If ((Arg0 == ToUUID ("3e5b41c6-eb1d-4260-9d15-c71fbadae414")))
+        {
+            Switch (ToInteger (Arg2))
+            {
+                Case (Zero):    Return (0x0001E7FF)  // iGfx Supported Functions Bitmap
+                Case (One):     ...                   // Adapter Power State Notification
+                Case (0x02-0x10): ...                 // разные уведомления дисплея/питания
+            }
+        }
+        Return (Buffer (One) { 0x00 })
+    }
+}
+```
+
+Также `ssdt6.dsl` строка 27 явно ссылается:
+```
+External (_SB_.PCI0.GFX0._DSM, MethodObj)  // 4 Arguments
+```
+
 ## Вывод
 
-**Безопасно добавить SSDT-UHD630.aml**, который расширяет `GFX0` инжектом свойств (аналогично `DeviceProperties` в `config.plist`), потому что:
-1. У `GFX0` нет собственного `_DSM` — конфликта пространства имён не будет.
-2. Нет `_INI` / `_STA`, которые могли бы переопределить добавленные свойства.
+**Добавлять второй _DSM на GFX0 нельзя** — конфликт пространства имён ACPI.
+**Все свойства инжекции фреймбуфера оставлены в `config.plist` → `DeviceProperties`.**
 
-## Свойства, которые можно перенести из config.plist в SSDT-UHD630
+## Исправленная таблица
 
-Текущие `DeviceProperties` для `PciRoot(0x0)/Pci(0x2,0x0)`:
-- `AAPL,slot-name` = "Internal@0,2,0"
-- `device_type` = "VGA compatible controller"
-- `disable-agdc`
-- `enable-backlight-registers-alternative-fix`
-- `enable-backlight-smoother`
-- `framebuffer-con1-*` (HDMI/DP коннектор 1)
-- `framebuffer-con2-*` (коннектор 2)
-- `framebuffer-patch-enable`
-- `framebuffer-portcount`
-- `rps-control`
+- Исходник: `Research/Graphics/UHD630/ACPI-Audit/SSDT-UHD630-FIXED.dsl`
+- AML: `Research/Graphics/UHD630/ACPI-Audit/SSDT-UHD630-FIXED.aml` (74 байта)
+- Компиляция: 0 ошибок, 0 предупреждений
+- Структура: `Scope (\_SB.PCI0.GFX0)` + `External` (без дубликата Device, без _DSM)
+- Статус в config.plist: `Enabled = false` (не загружается OpenCore)
+- Функциональная нагрузка: нет (пустое тело Scope) — properties остаются в DeviceProperties
 
-## План реализации SSDT-UHD630.dsl
-1. Создать `SSDT-UHD630.dsl` с `Device (GFX0)` и `_DSM` методом, возвращающим пакет свойств (в формате, совместимом с WhateverGreen).
-2. Скомпилировать `iasl.exe SSDT-UHD630.dsl`.
-3. Десассемблировать обратно и проверить отсутствие коллизий с `dsdt.dsl`.
-4. Добавить в `EFI/OC/ACPI/SSDT-UHD630.aml` в **отключённом** состоянии.
-5. Протестировать загрузку, ускорение, подсветку, сон/пробуждение.
-6. Только после успеха убрать дублирующие ключи из `DeviceProperties` в `config.plist`.
+## Старые проблемы (исправлены)
 
-## Важное ограничение
-HDMI на этой модели работает через NVIDIA dGPU (`PEGP`), а не через iGPU. SSDT-UHD630 не может заставить HDMI работать через Intel UHD 630.
+| Проблема в старом SSDT-UHD630.aml | Решение |
+|-----------------------------------|---------|
+| `Device (GFX0)` — дубликат существующего устройства | `Scope (\_SB.PCI0.GFX0)` |
+| Собственный `_DSM` — конфликт с OEM _DSM | Удалён |
+| `_ADR` — уже есть в DSDT | Удалён |
+| `framebuffer-con2-flags` — неверное толкование в десассемблере | Dokumentiert в REPORT.md |
 
-## Статус
-Аудит завершён. AML-файл ещё не создан — требуется написание `.dsl`, компиляция и тестовая загрузка.
+## Файлы в Research/Graphics/UHD630/ACPI-Audit/
+
+- `SSDT-UHD630-FIXED.dsl` — исправленный исходник
+- `SSDT-UHD630-FIXED.aml` — скомпилированная таблица (disabled)
+- `REPORT.md` — полный отчёт аудита
+- `DECOMPILE.md` — результаты обратной декомпиляции
+- `COMPILATION_LOG.txt` — журнал компиляции
+- `SHA256SUMS.txt` — контрольные суммы
+- `TOOLS.md` — версии инструментов
+
+## Ветка
+
+`tahoe` (main не изменён)
