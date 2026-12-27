@@ -1,57 +1,37 @@
 # ACPI-аудит и исправление SSDT-UHD630 — MSI GF63 Thin 9RCX
 
-## 1. Обзор
+## Итог
 
-Произведён полный аудит ACPI-пространства имён ноутбука MSI GF63 Thin 9RCX
-(BIOS E16R3IMS.309, i7-9750H, Intel UHD 630, NVIDIA GTX 1050 Ti) для подготовки
-SSDT-UHD630.aml. Выявлены критические проблемы в ранее собранной таблице,
-которые делали её unsafe для использования.
+**Локальный аудит iASL 20250807 выявил OEM `_DSM` непосредственно на `\\_SB.PCI0.GFX0` в firmware SSDT1. Второй `_DSM` добавлять нельзя.** Попытка перенести свойства в новый метод конфликтует с существующей OEM-логикой уведомлений питания и дисплея.
 
-## 2. Инструменты
+Поэтому корректное решение — оставить все 18 свойств UHD 630 в `DeviceProperties` OpenCore. Скомпилированный `SSDT-UHD630-FIXED.aml` содержит только пустое расширение существующего namespace. Он не добавляет функциональности и не должен включаться в production EFI.
 
-- **ACPICA iASL версии 20250807** (последний релиз с Windows-бинарником iasl.exe;
-  с релиза 20260930 Windows-пакеты прекращены)
-- Источник: https://github.com/open-acpica/acpica/releases/tag/20250807
-- Файл: `iasl-win-20250807.zip` → `iasl.exe`
+## Аппаратная и firmware-конфигурация
 
-## 3. Исследование OEM-таблиц
+- Ноутбук: MICRO-STAR GF63 THIN 9RCX
+- BIOS: E16R3IMS.309, 2020-03-26
+- CPU: Intel Core i7-9750H
+- iGPU: Intel UHD Graphics 630, PCI 00:02.0
+- dGPU: NVIDIA GTX 1050 Ti, ACPI path `\\_SB.PCI0.PEG0.PEGP`
+- iGPU ACPI path: `\\_SB.PCI0.GFX0`
 
-Все таблицы из `ACPI/` десассемблированы:
-- `dsdt.dsl` — DSDT (MSI_NB MEGABOOK, INTL, 20160527)
-- `ssdt.dsl` — CpuSsdt
-- `ssdt1.dsl` — SaSsdt (System Agent — содержит GFX0._DSM!)
-- `ssdt2.dsl` — PegSsdt
-- `ssdt3.dsl` — xh_cfhd4
-- `ssdt4.dsl` — ADebTabl
-- `ssdt5.dsl` — SgPeg
-- `ssdt6.dsl` — OptTabl (ссылается на GFX0._DSM)
+Исследован полный комплект ACPI-таблиц из `ACPI.zip`: DSDT и шесть SSDT.
 
-### Подтверждённый ACPI namespace
+## Ключевой результат: OEM _DSM уже существует
 
-```
-\_SB.PCI0.GFX0        — Intel UHD 630, PCI 00:02.0 (_ADR = 0x00020000)
-\_SB.PCI0.PEG0.PEGP   — NVIDIA GTX 1050 Ti
-```
+Полная декомпиляция ACPICA iASL 20250807 обнаружила в `ssdt1.dsl`:
 
-### Наличие OEM _DSM на GFX0
-
-**Да, OEM `_DSM` уже существует на GFX0.** Найдено в `ACPI/ssdt1.dsl`:
-
-```
-Scope (\_SB.PCI0.GFX0)
+```asl
+Scope (\\_SB.PCI0.GFX0)
 {
-    ...
-    Method (_DSM, 4, Serialized)  // строка 2592
+    Method (_DSM, 4, Serialized)
     {
         If ((Arg0 == ToUUID ("3e5b41c6-eb1d-4260-9d15-c71fbadae414")))
         {
             Switch (ToInteger (Arg2))
             {
-                Case (Zero):    Return (0x0001E7FF)  // iGfx Supported Functions Bitmap
-                Case (One):     ...                   // Adapter Power State Notification
-                Case (0x02):    ...                   // Display Power State Notification
-                Case (0x03):    ...                   // BIOS POST Completion Notification
-                Case (0x04 - 0x10): ...               // различные уведомления
+                Case (Zero): Return (0x0001E7FF)
+                // OEM adapter/display power and BIOS notification functions
             }
         }
         Return (Buffer (One) { 0x00 })
@@ -59,139 +39,115 @@ Scope (\_SB.PCI0.GFX0)
 }
 ```
 
-Также `ssdt6.dsl` явно объявляет:
-```
-External (_SB_.PCI0.GFX0._DSM, MethodObj)  // 4 Arguments
-```
-и вызывает:
-```
-\_SB.PCI0.GFX0._DSM (MUID, REVI, SFNC, XRG0)
-```
+Метод обслуживает OEM UUID `3e5b41c6-eb1d-4260-9d15-c71fbadae414` и bitmap поддерживаемых функций `0x0001E7FF`. Это не пустой заглушечный метод: он используется для OEM уведомлений управления питанием/дисплеем.
 
-### Вывод по _DSM
+`ssdt6.dsl` также объявляет внешний четырёхаргументный метод `\\_SB.PCI0.GFX0._DSM` и вызывает его со стороны PEGP. Следовательно, сохранение OEM метода принципиально важно.
 
-- OEM `_DSM` на GFX0 существует и обрабатывает UUID `3e5b41c6-eb1d-4260-9d15-c71fbadae414`
-- Он не возвращает пакет свойств framebuffer для macOS — только состояния питания и уведомления
-- **Добавлять второй `_DSM` на GFX0 нельзя** — это вызовет конфликт пространства имён ACPI
-- Безопасного объединения свойств в существующий `_DSM` без риска поломки OEM-логики питания/дисплея не существует
-- **Решение: все свойства инжекции фреймбуфера оставлены в `config.plist` → `DeviceProperties`**
+**Вывод:** второй `_DSM` на `GFX0` создавать нельзя. Безопасное объединение Apple property-injection поведения с OEM методом не доказано. Подменять OEM реализацию нельзя.
 
-## 4. Проблемы в старой SSDT-UHD630.aml
+## Почему старый SSDT-UHD630 был неправильным
 
-| Проблема | Описание | Риск |
-|----------|----------|------|
-| `Device (GFX0)` вместо `Scope (\_SB.PCI0.GFX0)` | Создаёт дубликат существующего устройства GFX0 в пространстве имён | Конфликт ACPI, возможен kernel panic при загрузке |
-| `_DSM` метод в таблице | GFX0 уже имеет OEM _DSM (ssdt1.dsl) | Дубликат метода — конфликт пространства имён |
-| `framebuffer-con2-flags` в десассемблере отображался как `Unicode (" ")` | Неверное толкование буфера `20 00 00 00` десассемблером iasl (0x20 = пробел) | Данные в AML были верны, но источник вводил в заблуждение |
-| `_ADR` переопределен | Уже есть в DSDT | Избыточно, потенциальный конфликт |
+Старый `Research/Graphics/UHD630/SSDT-UHD630.aml` (662 байта) содержал:
 
-## 5. Исправленная таблица SSDT-UHD630-FIXED
+- новый корневой `Device (GFX0)` вместо Scope существующего `\\_SB.PCI0.GFX0`;
+- второй `_DSM`, который конфликтовал бы с OEM методом;
+- лишнее переопределение `_ADR`;
+- декомпилированное представление `framebuffer-con2-flags` как `Unicode (" ")`, хотя исходные данные в конфигурации — четырёхбайтовый Buffer `20 00 00 00`.
 
-### Структура
+Этот старый AML не использовать.
+
+## Что сделано
+
+Создана минимальная структурно корректная таблица:
 
 ```asl
-DefinitionBlock ("SSDT-UHD630-FIXED.aml", "SSDT", 2, "MSI_NB", "UHD630", 0x00000000)
+DefinitionBlock ("", "SSDT", 2, "MSI_NB", "UHD630", 0x00000000)
 {
     External (_SB_.PCI0.GFX0, DeviceObj)
 
-    Scope (\_SB.PCI0.GFX0)
+    Scope (\\_SB.PCI0.GFX0)
     {
-        // Пустое расширение существующего устройства GFX0.
-        // _DSM не добавляется из-за существующего OEM _DSM.
     }
 }
 ```
 
-### Основные исправления
+Она:
+- расширяет уже существующее устройство через `External` + `Scope`;
+- не создаёт дубликат `Device (GFX0)`;
+- не добавляет второй `_DSM`;
+- не переопределяет `_ADR`;
+- не переносит ни одного свойства.
 
-1. `Device (GFX0)` → `Scope (\_SB.PCI0.GFX0)` — нет дубликата устройства
-2. Убран `_ADR` — уже есть в DSDT
-3. Убран `_DSM` — уже есть в OEM SSDT (ssdt1.dsl)
-4. Добавлено `External (_SB_.PCI0.GFX0, DeviceObj)` — корректная ссылка на существующее устройство
+## Результат компиляции и round-trip
 
-### Статус
+По сохранённому журналу локальной сборки:
 
-Таблица скомпилирована успешно (0 ошибок, 0 предупреждений), но **оставлена в отключённом состоянии** (`Enabled = false`), так как не несёт функциональной нагрузки без безопасного способа добавления свойств. Все свойства остаются в `DeviceProperties` config.plist.
+- ACPICA iASL: 20250807
+- Компиляция: 0 ошибок, 0 предупреждений
+- Размер AML: 74 байта
+- Обратная декомпиляция: успешна
+- SHA-256 `SSDT-UHD630-FIXED.aml`:
+  `5810bc1c8c669eca32c17712f50c2393de1fc3af9c95769e1cd290f78f686416`
 
-## 6. Сопоставление свойств с config.plist
+Файл AML в `ACPI-Audit/` проверен по опубликованной контрольной сумме и размеру. Исходный DSL теперь сохранён рядом в `SSDT-UHD630-FIXED.dsl`.
 
-| Свойство | Значение в config.plist | Тип / байты | Через ACPI _DSM? | Безопасно перенести? | Решение |
-|----------|------------------------|-------------|-------------------|---------------------|---------|
-| AAPL,slot-name | "Internal@0,2,0" | Строка | Нет (требует Apple UUID) | Нет | Оставить в DeviceProperties |
-| device_type | "VGA compatible controller" | Строка | Нет | Нет | Оставить в DeviceProperties |
-| disable-agdc | 01 00 00 00 | Buffer 4 | Нет | Нет | Оставить в DeviceProperties |
-| enable-backlight-registers-alternative-fix | 01 00 00 00 | Buffer 4 | Нет | Нет | Оставить в DeviceProperties |
-| enable-backlight-smoother | 01 00 00 00 | Buffer 4 | Нет | Нет | Оставить в DeviceProperties |
-| framebuffer-con1-busid | 02 00 00 00 | Buffer 4 | Нет | Нет | Оставить в DeviceProperties |
-| framebuffer-con1-enable | 01 00 00 00 | Buffer 4 | Нет | Нет | Оставить в DeviceProperties |
-| framebuffer-con1-index | 02 00 00 00 | Buffer 4 | Нет | Нет | Оставить в DeviceProperties |
-| framebuffer-con1-type | 00 08 00 00 | Buffer 4 | Нет | Нет | Оставить в DeviceProperties |
-| framebuffer-con2-busid | 00 00 00 00 | Buffer 4 | Нет | Нет | Оставить в DeviceProperties |
-| framebuffer-con2-enable | 01 00 00 00 | Buffer 4 | Нет | Нет | Оставить в DeviceProperties |
-| framebuffer-con2-flags | 20 00 00 00 | Buffer 4 | Нет | Нет | Оставить в DeviceProperties |
-| framebuffer-con2-index | FF FF FF FF | Buffer 4 | Нет | Нет | Оставить в DeviceProperties |
-| framebuffer-con2-pipe | 00 00 00 00 | Buffer 4 | Нет | Нет | Оставить в DeviceProperties |
-| framebuffer-con2-type | 01 00 00 00 | Buffer 4 | Нет | Нет | Оставить в DeviceProperties |
-| framebuffer-patch-enable | 01 00 00 00 | Buffer 4 | Нет | Нет | Оставить в DeviceProperties |
-| framebuffer-portcount | 02 00 00 00 | Buffer 4 | Нет | Нет | Оставить в DeviceProperties |
-| rps-control | 01 00 00 00 | Buffer 4 | Нет | Нет | Оставить в DeviceProperties |
+## Все 18 свойств остаются в DeviceProperties
 
-**Ни одно свойство не перенесено в SSDT** — отсутствие безопасного способа добавления _DSM на GFX0 (уже занят OEM).
+Ниже — политика для всех текущих свойств IGPU:
 
-## 7. HDMI и framebuffer
+- `AAPL,slot-name`
+- `device_type`
+- `disable-agdc`
+- `enable-backlight-registers-alternative-fix`
+- `enable-backlight-smoother`
+- `framebuffer-con1-busid`
+- `framebuffer-con1-enable`
+- `framebuffer-con1-index`
+- `framebuffer-con1-type`
+- `framebuffer-con2-busid`
+- `framebuffer-con2-enable`
+- `framebuffer-con2-flags`
+- `framebuffer-con2-index`
+- `framebuffer-con2-pipe`
+- `framebuffer-con2-type`
+- `framebuffer-patch-enable`
+- `framebuffer-portcount`
+- `rps-control`
 
-- HDMI физически подключён через NVIDIA GTX 1050 Ti (`\_SB.PCI0.PEG0.PEGP`)
-- Внутренний экран работает через Intel UHD 630 (`\_SB.PCI0.GFX0`)
-- SSDT-UHD630 не может обеспечить работу HDMI через Intel UHD 630
-- Параметр `-wegnoegpu` в boot-args оставлен без изменений — отключает dGPU на уровне WhateverGreen
-- Не вносились изменения в существующие framebuffer-патчи
+Все остаются в `EFI/OC/config.plist → DeviceProperties → PciRoot(0x0)/Pci(0x2,0x0)`. Значение `framebuffer-con2-flags` в config — Base64 `IAAAAA==`, то есть байты `20 00 00 00`.
 
-## 8. Результаты компиляции
+## Безопасность EFI
 
-```
-Intel ACPI Component Architecture
-ASL+ Optimizing Compiler/Disassembler version 20250807
+Проверено в текущем `tahoe`:
 
-ASL Input:     SSDT-UHD630-FIXED.dsl - 2674 bytes
-AML Output:    SSDT-UHD630-FIXED.aml - 74 bytes
+- запись `SSDT-UHD630.aml` в ACPI Add остаётся `Enabled = false`;
+- исходные IGPU DeviceProperties сохранены;
+- `-wegnoegpu` не менялся;
+- `csr-active-config = AAAAAA==`, SIP остаётся полностью включённым;
+- новый пустой AML не размещён в `EFI/OC/ACPI` и не загружается.
 
-Compilation successful. 0 Errors, 0 Warnings, 0 Remarks, 0 Optimizations
-```
+В `config.plist` осталась отключённая запись-плейсхолдер для `SSDT-UHD630.aml`; файл по этому пути в `EFI/OC/ACPI` отсутствует. Это не менялось в рамках данного аудита.
 
-Обратная декомпиляция подтверждена:
-- `External (_SB_.PCI0.GFX0, DeviceObj)` — ссылка на существующее устройство
-- `Scope (\_SB.PCI0.GFX0)` — расширение без дублирования
-- Пустое тело — нет конфликтующих методов
+## HDMI
 
-## 9. Остающиеся конфликты
+Согласно аппаратному наблюдению, физический HDMI связан с NVIDIA GTX 1050 Ti. UHD 630 SSDT не может перенаправить физический порт и не может добавить macOS драйвер для GTX 1050 Ti. `-wegnoegpu` не менять в рамках этой задачи.
 
-- **Невозможно безопасно добавить _DSM на GFX0** — OEM _DSM уже существует (ssdt1.dsl)
-- **Все framebuffer-свойства остаются в DeviceProperties** config.plist
-- **SSDT-UHD630-FIXED.aml оставлен выключенным** — не загружается OpenCore
+## Проверки, которые всё ещё требуют ноутбука
 
-## 10. Проверки, требующие реальной загрузки macOS
+Пустая таблица не нуждается в загрузочном тесте как функциональный патч, поскольку её не следует включать. Отдельно на реальном macOS остаётся проверить:
+- UHD 630 detection и QE/CI;
+- внутренний экран и яркость;
+- sleep/wake;
+- HDMI только в рамках отдельного исследования dGPU-маршрутизации.
 
-- Корректное обнаружение Intel UHD 630 без SSDT-UHD630
-- Аппаратное ускорение графики (QE/CI)
-- Подсветка внутреннего дисплея
-- Сон и пробуждение (sleep/wake)
-- Работа других ACPI-таблиц вместе с загруженным SSDT-UHD630-FIXED (если будет включён)
+## Файлы
 
-## 11. Изменённые файлы
+- `ACPI-Audit/REPORT.md` — этот отчёт.
+- `ACPI-Audit/DECOMPILE.md` — round-trip AML.
+- `ACPI-Audit/COMPILATION_LOG.txt` — лог компиляции.
+- `ACPI-Audit/SHA256SUMS.txt` — хеши.
+- `ACPI-Audit/TOOLS.md` — сведения об iASL.
+- `ACPI-Audit/SSDT-UHD630-FIXED.dsl` — исходник пустого namespace extension.
+- `ACPI-Audit/SSDT-UHD630-FIXED.aml` — скомпилированный 74-байтовый AML.
 
-| Файл | Действие |
-|------|----------|
-| `Research/Graphics/UHD630/ACPI-Audit/SSDT-UHD630-FIXED.dsl` | Создан (исправленный исходник) |
-| `Research/Graphics/UHD630/ACPI-Audit/SSDT-UHD630-FIXED.aml` | Создан (скомпилировано, 74 байта) |
-| `Research/Graphics/UHD630/ACPI-Audit/REPORT.md` | Создан (этот отчёт) |
-| `Research/Graphics/UHD630/ACPI-Audit/DECOMPILE.md` | Создан (результаты декомпиляции) |
-| `Research/Graphics/UHD630/ACPI-Audit/COMPILATION_LOG.txt` | Создан (журнал компиляции) |
-| `Research/Graphics/UHD630/ACPI-Audit/SHA256SUMS.txt` | Создан (контрольные суммы) |
-| `Research/Graphics/UHD630/ACPI-Audit/TOOLS.md` | Создан (версии инструментов) |
-| `Research/Graphics/UHD630/ACPI_AUDIT.md` | Обновлён (отражает реальное состояние) |
-| `EFI/OC/ACPI/SSDT-UHD630.aml` | Оставлен, `Enabled = false` (не изменялся функционально) |
-| `EFI/OC/config.plist` | Не изменён (свойства оставлены в DeviceProperties) |
-
-## 12. Commit
-
-Ветка: `tahoe` (main не изменён)
+Ветка: `tahoe`. `main` не изменялась.
