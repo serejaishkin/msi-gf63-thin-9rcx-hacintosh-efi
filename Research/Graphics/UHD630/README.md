@@ -6,12 +6,12 @@ Status: **OEM GFX0._DSM found. Do not add a second _DSM. Keep framebuffer proper
 
 - MSI GF63 Thin 9RCX, BIOS E16R3IMS.309.
 - Intel UHD 630 at PCI 00:02.0.
-- ACPI path: `\\_SB.PCI0.GFX0`.
+- ACPI path: `\_SB.PCI0.GFX0`.
 
 ## Confirmed firmware finding
 
 ACPICA iASL 20250807 full disassembly of the supplied ACPI tables found an existing OEM
-`_DSM` directly under `\\_SB.PCI0.GFX0` in OEM SSDT1. It handles OEM power/display
+`_DSM` directly under `\_SB.PCI0.GFX0` in OEM SSDT1. It handles OEM power/display
 notification functions using UUID `3e5b41c6-eb1d-4260-9d15-c71fbadae414`.
 OEM SSDT6 also declares and calls this four-argument method.
 
