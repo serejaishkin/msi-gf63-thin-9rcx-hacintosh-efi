@@ -138,7 +138,7 @@ jobs:
           nvram = cfg["NVRAM"]["Add"]["7C436110-AB2A-4BBB-A880-FE41995C9F82"]
           if "-wegnoegpu" not in nvram["boot-args"].split():
               raise SystemExit("-wegnoegpu changed unexpectedly")
-          if nvram["csr-active-config"] != b"\\x00\\x00\\x00\\x00":
+          if nvram["csr-active-config"] != bytes(4):
               raise SystemExit("SIP is not fully enabled")
           print("PASS: placeholder disabled; 18 properties preserved; SIP and -wegnoegpu unchanged")
           PY
