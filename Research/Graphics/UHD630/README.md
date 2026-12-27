@@ -1,41 +1,40 @@
-# UHD 630 ACPI extraction — Tahoe research
+# UHD 630 ACPI — Tahoe research
 
-Status: **ASL source corrected; firmware AML preliminarily inspected; ACPICA compile/round-trip and laptop validation pending.**
+Status: **OEM GFX0._DSM found. Do not add a second _DSM. Keep framebuffer properties in OpenCore DeviceProperties.**
 
-## Target
+## Hardware / namespace
 
+- MSI GF63 Thin 9RCX, BIOS E16R3IMS.309.
 - Intel UHD 630 at PCI 00:02.0.
-- OpenCore PCI path: `PciRoot(0x0)/Pci(0x2,0x0)`.
-- Firmware ACPI namespace path: `\\_SB.PCI0.GFX0`.
-- Firmware dump: MSI GF63 Thin 9RCX, BIOS E16R3IMS.309 (2020-03-26).
+- ACPI path: `\\_SB.PCI0.GFX0`.
 
-## Current artifacts
+## Confirmed firmware finding
 
-- `SSDT-UHD630.dsl` — corrected to extend the existing firmware device with `External` + `Scope`; it no longer declares a new root-level `Device (GFX0)`.
-- `SSDT-UHD630.aml` — old prototype only. **Do not enable it.** Its namespace scope is wrong.
-- `ACPI_AUDIT.md` — table hashes, preliminary namespace findings, corrections, and validation blockers.
-- `.github/workflows/validate-uhd630-ssdt.yml` — CI workflow to compile and round-trip disassemble the corrected source.
+ACPICA iASL 20250807 full disassembly of the supplied ACPI tables found an existing OEM
+`_DSM` directly under `\\_SB.PCI0.GFX0` in OEM SSDT1. It handles OEM power/display
+notification functions using UUID `3e5b41c6-eb1d-4260-9d15-c71fbadae414`.
+OEM SSDT6 also declares and calls this four-argument method.
 
-## Firmware namespace finding
+A second `GFX0._DSM` would conflict with the firmware method. Do not add or replace it.
+No safe method merge has been established.
 
-Preliminary raw-AML inspection found no direct firmware definition of `\\_SB.PCI0.GFX0._DSM`. The DSDT has a `_DSM` under child `B0D4`; SSDT1 has one under `GFX0.PARM`; SSDT6 declares an external four-argument `GFX0._DSM` reference. This suggests the new method is not a duplicate and may satisfy that existing reference. Full ACPICA disassembly is still required before approval.
+## Artifacts
 
-## What was corrected
+- `SSDT-UHD630.aml` and `SSDT-UHD630.dsl` in this folder are the old, unsafe prototype
+  and its disassembly. Do not use them.
+- `ACPI-Audit/SSDT-UHD630-FIXED.dsl` and `SSDT-UHD630-FIXED.aml` are a compiled,
+  empty `External` + `Scope` placeholder. The AML is 74 bytes and has no functional
+  payload. Keep it out of the production EFI.
+- `ACPI-Audit/REPORT.md` contains the findings and compile evidence.
 
-- Correct ACPI namespace target: `\\_SB.PCI0.GFX0`.
-- `framebuffer-con2-flags` is a four-byte Buffer `20 00 00 00`, not a Unicode string.
-- All 18 existing IGPU DeviceProperties pairs are represented in the ASL source.
-- The function-0 `_DSM` query response is included.
+## Production decision
 
-## What is not yet proven
+Keep all 18 UHD 630 properties in `EFI/OC/config.plist` under
+`DeviceProperties → PciRoot(0x0)/Pci(0x2,0x0)`. Do not enable the placeholder SSDT.
+The existing config entry remains disabled; no AML is present at
+`EFI/OC/ACPI/SSDT-UHD630.aml`.
 
-No successful ACPICA compilation or round-trip artifact has been retrieved yet. No bootable or tested AML is claimed. The CI workflow must pass, the complete firmware table set must be checked with `iasl -da`, and the target laptop must be tested.
-
-## Safety invariants
-
-- OpenCore entry for `SSDT-UHD630.aml` remains disabled.
-- Existing IGPU DeviceProperties remain in `config.plist`.
-- `-wegnoegpu` and SIP configuration are unchanged.
-- This SSDT cannot make the NVIDIA-wired HDMI port work through UHD 630.
+SIP and `-wegnoegpu` remain unchanged. The HDMI connector issue is separate from UHD 630
+property injection and cannot be fixed by this empty SSDT.
 
 Do not use this research branch as the only boot EFI.
