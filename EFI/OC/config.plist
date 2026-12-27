@@ -56,7 +56,7 @@
 			</dict>
 			<dict>
 				<key>Comment</key>
-				<string>SSDT-UHD630.aml (инжект свойств UHD 630, отключён до тестов)</string>
+				<string>SSDT-UHD630.aml - UHD 630 properties placeholder, disabled pending tests</string>
 				<key>Enabled</key>
 				<false/>
 				<key>Path</key>
@@ -436,7 +436,7 @@
 				<key>BundlePath</key>
 				<string>IntelBluetoothFirmware.kext</string>
 				<key>Comment</key>
-				<string>2.4.0 — legacy upstream build; excluded from Tahoe pending verified Tahoe build</string>
+				<string>2.4.0 - legacy upstream build; excluded from Tahoe pending verified Tahoe build</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -454,7 +454,7 @@
 				<key>BundlePath</key>
 				<string>IntelBTPatcher.kext</string>
 				<key>Comment</key>
-				<string>2.4.0 — legacy upstream build; excluded from Tahoe pending verified Tahoe build</string>
+				<string>2.4.0 - legacy upstream build; excluded from Tahoe pending verified Tahoe build</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -868,7 +868,7 @@
 				<key>BundlePath</key>
 				<string>AirportItlwm.kext</string>
 				<key>Comment</key>
-				<string>2.3.0 — Sonoma-era build; excluded from Tahoe pending dedicated Tahoe build</string>
+				<string>2.3.0 - Sonoma-era build; excluded from Tahoe pending dedicated Tahoe build</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -1912,7 +1912,7 @@
 				<key>Enabled</key>
 				<true/>
 				<key>LoadEarly</key>
-				<true/>
+				<false/>
 				<key>Path</key>
 				<string>OpenRuntime.efi</string>
 			</dict>
