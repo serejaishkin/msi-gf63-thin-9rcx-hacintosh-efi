@@ -217,7 +217,13 @@
                 <false/>
                 <key>SyncRuntimePermissions</key>
                 <false/>
-            </dict>
+            
+                    <key>ClearTaskSwitchBit</key>
+                    <false/>
+
+                    <key>FixupAppleEfiImages</key>
+                    <true/>
+</dict>
         </dict>
         <key>DeviceProperties</key>
         <dict>
@@ -957,7 +963,10 @@
                 <string>C02ZQFZXJV3Q</string>
                 <key>SystemUUID</key>
                 <string>CF4EF7FE-54C5-44B2-B115-ED17FB5398F0</string>
-            </dict>
+            
+                    <key>DeviceColors</key>
+                    <data></data>
+</dict>
             <key>UpdateDataHub</key>
             <true/>
             <key>UpdateNVRAM</key>
@@ -1014,7 +1023,10 @@
                 <integer>1</integer>
                 <key>PointerSpeedMul</key>
                 <integer>1</integer>
-            </dict>
+            
+                    <key>SimpleTextInputEx</key>
+                    <string>Disabled</string>
+</dict>
             <key>Audio</key>
             <dict>
                 <key>AudioCodec</key>
@@ -1214,9 +1226,15 @@
                 <integer>0</integer>
                 <key>UnblockFsConnect</key>
                 <true/>
-            </dict>
+            
+                    <key>ShimRetainProtocol</key>
+                    <false/>
+</dict>
             <key>ReservedMemory</key>
             <array/>
-        </dict>
+        
+                <key>Unload</key>
+                <array/> 
+</dict>
     </dict>
 </plist>
