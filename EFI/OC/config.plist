@@ -54,6 +54,14 @@
 				<key>Path</key>
 				<string>SSDT-XOSI.aml</string>
 			</dict>
+			<dict>
+				<key>Comment</key>
+				<string>SSDT-UHD630.aml (инжект свойств UHD 630, отключён до тестов)</string>
+				<key>Enabled</key>
+				<false/>
+				<key>Path</key>
+				<string>SSDT-UHD630.aml</string>
+			</dict>
 		</array>
 		<key>Delete</key>
 		<array>
