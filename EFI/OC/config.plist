@@ -392,7 +392,7 @@
 				<key>BundlePath</key>
 				<string>AppleALC.kext</string>
 				<key>Comment</key>
-				<string>1.8.4 + SimpleHDA 1.0.3 for Tahoe analog audio</string>
+				<string>1.9.8 + SimpleHDA 1.0.3 for Tahoe analog audio</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
