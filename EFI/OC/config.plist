@@ -392,13 +392,13 @@
 				<key>BundlePath</key>
 				<string>AppleALC.kext</string>
 				<key>Comment</key>
-				<string>V1.8.4 | AppleALC.kext</string>
+				<string>1.8.4 — legacy; Tahoe analog audio requires a separate AppleHDA solution</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
 				<string>Contents/MacOS/AppleALC</string>
 				<key>MaxKernel</key>
-				<string></string>
+				<string>24.99.99</string>
 				<key>MinKernel</key>
 				<string></string>
 				<key>PlistPath</key>
@@ -410,13 +410,13 @@
 				<key>BundlePath</key>
 				<string>IntelBluetoothFirmware.kext</string>
 				<key>Comment</key>
-				<string>V2.4.0 | IntelBluetoothFirmware.kext</string>
+				<string>2.4.0 — legacy upstream build; excluded from Tahoe pending verified Tahoe build</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
 				<string>Contents/MacOS/IntelBluetoothFirmware</string>
 				<key>MaxKernel</key>
-				<string></string>
+				<string>24.99.99</string>
 				<key>MinKernel</key>
 				<string></string>
 				<key>PlistPath</key>
@@ -428,13 +428,13 @@
 				<key>BundlePath</key>
 				<string>IntelBTPatcher.kext</string>
 				<key>Comment</key>
-				<string>V2.4.0 | IntelBTPatcher</string>
+				<string>2.4.0 — legacy upstream build; excluded from Tahoe pending verified Tahoe build</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
 				<string>Contents/MacOS/IntelBTPatcher</string>
 				<key>MaxKernel</key>
-				<string></string>
+				<string>24.99.99</string>
 				<key>MinKernel</key>
 				<string></string>
 				<key>PlistPath</key>
@@ -842,13 +842,13 @@
 				<key>BundlePath</key>
 				<string>AirportItlwm.kext</string>
 				<key>Comment</key>
-				<string>V2.3.0 | AirportItlwm (added for AC9560)</string>
+				<string>2.3.0 — Sonoma-era build; excluded from Tahoe pending dedicated Tahoe build</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
 				<string>Contents/MacOS/AirportItlwm</string>
 				<key>MaxKernel</key>
-				<string></string>
+				<string>24.99.99</string>
 				<key>MinKernel</key>
 				<string></string>
 				<key>PlistPath</key>
@@ -1571,7 +1571,7 @@
 				Rg==
 				</data>
 				<key>boot-args</key>
-				<string>alcid=11 -wegnoegpu keepsyms=1</string>
+				<string>-wegnoegpu keepsyms=1</string>
 				<key>csr-active-config</key>
 				<data>
 				AAAAAA==
