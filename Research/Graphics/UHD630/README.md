@@ -22,9 +22,7 @@ No safe method merge has been established.
 
 - `SSDT-UHD630.aml` and `SSDT-UHD630.dsl` in this folder are the old, unsafe prototype
   and its disassembly. Do not use them.
-- `ACPI-Audit/SSDT-UHD630-FIXED.dsl` and `SSDT-UHD630-FIXED.aml` are a compiled,
-  empty `External` + `Scope` placeholder. The AML is 74 bytes and has no functional
-  payload. Keep it out of the production EFI.
+- `ACPI-Audit/SSDT-UHD630-FIXED.aml` is the locally compiled 74-byte empty `External` + `Scope` placeholder and has no functional payload. The committed `.dsl` is a reconstructed source copy; CI must recompile and round-trip this exact file. Keep the AML out of the production EFI.
 - `ACPI-Audit/REPORT.md` contains the findings and compile evidence.
 
 ## Production decision
