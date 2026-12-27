@@ -1,11 +1,12 @@
-name: Validate UHD630 SSDT
+name: Validate UHD630 ACPI research
 
 on:
   push:
     branches:
       - tahoe
     paths:
-      - "Research/Graphics/UHD630/SSDT-UHD630.dsl"
+      - "ACPI/**"
+      - "Research/Graphics/UHD630/ACPI-Audit/**"
       - ".github/workflows/validate-uhd630-ssdt.yml"
   workflow_dispatch:
 
@@ -16,42 +17,104 @@ jobs:
   compile-and-audit:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout tahoe branch
+      - name: Checkout tahoe
         uses: actions/checkout@v4
 
-      - name: Install ACPICA tools
+      - name: Install ACPICA
         run: |
           sudo apt-get update
           sudo apt-get install -y acpica-tools
 
-      - name: Compile corrected ASL
+      - name: Disassemble firmware tables together
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p build/uhd630
-          cp Research/Graphics/UHD630/SSDT-UHD630.dsl build/uhd630/
-          cd build/uhd630
+          mkdir -p build/firmware build/uhd630
+          cp ACPI/*.aml build/firmware/
+          cd build/firmware
           iasl -v | tee iasl-version.txt
-          iasl -tc -p SSDT-UHD630 SSDT-UHD630.dsl 2>&1 | tee compile.log
-          test -s SSDT-UHD630.aml
+          set +e
+          iasl -da -dl -l dsdt.aml ssdt.aml ssdt1.aml ssdt2.aml ssdt3.aml ssdt4.aml ssdt5.aml ssdt6.aml 2>&1 | tee disassemble-all.log
+          status=${PIPESTATUS[0]}
+          set -e
+          test -s dsdt.dsl
+          test -s ssdt1.dsl
+          test -s ssdt6.dsl
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
 
-      - name: Disassemble compiled AML and verify payload
+          def block_after(text, marker):
+              m = re.search(marker, text)
+              if not m:
+                  raise SystemExit(f"missing ASL scope: {marker}")
+              op = text.find("{", m.end())
+              if op < 0:
+                  raise SystemExit("scope has no opening brace")
+              depth = 0
+              quoted = False
+              escaped = False
+              for i in range(op, len(text)):
+                  c = text[i]
+                  if quoted:
+                      if escaped:
+                          escaped = False
+                      elif c == "\\\\":
+                          escaped = True
+                      elif c == '"':
+                          quoted = False
+                      continue
+                  if c == '"':
+                      quoted = True
+                  elif c == "{":
+                      depth += 1
+                  elif c == "}":
+                      depth -= 1
+                      if depth == 0:
+                          return text[op + 1:i]
+              raise SystemExit("unbalanced ASL braces")
+
+          text = Path("ssdt1.dsl").read_text(errors="replace")
+          body = block_after(text, r"Scope\\s*\\(\\s*\\\\_SB\\.PCI0\\.GFX0\\s*\\)")
+          depth = 0
+          direct_dsm = False
+          for line in body.splitlines():
+              if depth == 0 and re.search(r"Method\\s*\\(\\s*_DSM\\s*,\\s*4\\s*,\\s*Serialized\\s*\\)", line):
+                  direct_dsm = True
+              depth += line.count("{") - line.count("}")
+          if not direct_dsm:
+              raise SystemExit("OEM direct GFX0._DSM was not found in SSDT1")
+          if "3e5b41c6-eb1d-4260-9d15-c71fbadae414" not in body:
+              raise SystemExit("OEM GFX0._DSM UUID not found")
+          print("PASS: OEM GFX0._DSM exists in SSDT1")
+          if "GFX0._DSM" not in Path("ssdt6.dsl").read_text(errors="replace"):
+              raise SystemExit("SSDT6 external/call reference to GFX0._DSM not found")
+          print("PASS: SSDT6 references GFX0._DSM")
+          PY
+          cd ../..
+
+      - name: Compile empty safe-scope SSDT
         shell: bash
         run: |
           set -euo pipefail
+          cp Research/Graphics/UHD630/ACPI-Audit/SSDT-UHD630-FIXED.dsl build/uhd630/
           cd build/uhd630
-          iasl -d -p SSDT-UHD630-roundtrip SSDT-UHD630.aml 2>&1 | tee disassemble.log
-          test -s SSDT-UHD630-roundtrip.dsl
-          grep -Fq 'Scope (_SB.PCI0.GFX0)' SSDT-UHD630-roundtrip.dsl
-          grep -Fq 'Method (_DSM, 4, Serialized)' SSDT-UHD630-roundtrip.dsl
-          grep -Fq '"framebuffer-con2-flags"' SSDT-UHD630-roundtrip.dsl
-          grep -Fq '0x20, 0x00, 0x00, 0x00' SSDT-UHD630-roundtrip.dsl
-          sha256sum SSDT-UHD630.dsl SSDT-UHD630.aml SSDT-UHD630-roundtrip.dsl > SHA256SUMS.txt
+          ! grep -Eq 'Method[[:space:]]*\\([[:space:]]*_DSM' SSDT-UHD630-FIXED.dsl
+          ! grep -Fq 'Device (GFX0)' SSDT-UHD630-FIXED.dsl
+          ! grep -Eq 'framebuffer-' SSDT-UHD630-FIXED.dsl
+          iasl -tc -p SSDT-UHD630-FIXED SSDT-UHD630-FIXED.dsl 2>&1 | tee compile.log
+          test -s SSDT-UHD630-FIXED.aml
+          iasl -d -p SSDT-UHD630-FIXED-roundtrip SSDT-UHD630-FIXED.aml 2>&1 | tee disassemble.log
+          grep -Fq 'Scope (\\_SB.PCI0.GFX0)' SSDT-UHD630-FIXED-roundtrip.dsl
+          ! grep -Eq 'Method[[:space:]]*\\([[:space:]]*_DSM' SSDT-UHD630-FIXED-roundtrip.dsl
+          sha256sum SSDT-UHD630-FIXED.dsl SSDT-UHD630-FIXED.aml SSDT-UHD630-FIXED-roundtrip.dsl > SHA256SUMS.txt
 
-      - name: Upload compiler outputs
+      - name: Upload audit outputs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: uhd630-ssdt-build
-          path: build/uhd630/
+          name: uhd630-acpi-validation
+          path: |
+            build/firmware/
+            build/uhd630/
           if-no-files-found: warn
