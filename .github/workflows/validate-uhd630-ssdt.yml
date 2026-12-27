@@ -1,0 +1,57 @@
+name: Validate UHD630 SSDT
+
+on:
+  push:
+    branches:
+      - tahoe
+    paths:
+      - "Research/Graphics/UHD630/SSDT-UHD630.dsl"
+      - ".github/workflows/validate-uhd630-ssdt.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout tahoe branch
+        uses: actions/checkout@v4
+
+      - name: Install ACPICA tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y acpica-tools
+
+      - name: Compile corrected ASL
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/uhd630
+          cp Research/Graphics/UHD630/SSDT-UHD630.dsl build/uhd630/
+          cd build/uhd630
+          iasl -v | tee iasl-version.txt
+          iasl -tc -p SSDT-UHD630 SSDT-UHD630.dsl 2>&1 | tee compile.log
+          test -s SSDT-UHD630.aml
+
+      - name: Disassemble compiled AML and verify payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd build/uhd630
+          iasl -d -p SSDT-UHD630-roundtrip SSDT-UHD630.aml 2>&1 | tee disassemble.log
+          test -s SSDT-UHD630-roundtrip.dsl
+          grep -Fq 'Scope (_SB.PCI0.GFX0)' SSDT-UHD630-roundtrip.dsl
+          grep -Fq 'Method (_DSM, 4, Serialized)' SSDT-UHD630-roundtrip.dsl
+          grep -Fq '"framebuffer-con2-flags"' SSDT-UHD630-roundtrip.dsl
+          grep -Fq '0x20, 0x00, 0x00, 0x00' SSDT-UHD630-roundtrip.dsl
+          sha256sum SSDT-UHD630.dsl SSDT-UHD630.aml SSDT-UHD630-roundtrip.dsl > SHA256SUMS.txt
+
+      - name: Upload compiler outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uhd630-ssdt-build
+          path: build/uhd630/
+          if-no-files-found: warn
