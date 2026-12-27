@@ -10,7 +10,7 @@ A previous raw-byte scan in this audit missed the OEM method because it did not 
 
 ## Corrected structural placeholder
 
-`ACPI-Audit/SSDT-UHD630-FIXED.dsl` compiles to the 74-byte `SSDT-UHD630-FIXED.aml`. It only declares:
+`ACPI-Audit/SSDT-UHD630-FIXED.dsl` is the reconstructed source for the 74-byte `SSDT-UHD630-FIXED.aml` artifact. The saved local compile log was produced from an earlier 2674-byte source copy that was not committed. The current 536-byte source still needs its own CI compile/round-trip. It only declares:
 
 - `External (_SB_.PCI0.GFX0, DeviceObj)`
 - `Scope (\_SB.PCI0.GFX0)`
