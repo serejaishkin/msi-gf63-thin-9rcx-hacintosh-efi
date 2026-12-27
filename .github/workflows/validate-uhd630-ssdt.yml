@@ -105,6 +105,44 @@ jobs:
           PY
           sha256sum SSDT-UHD630-FIXED.dsl SSDT-UHD630-FIXED.aml SSDT-UHD630-FIXED-roundtrip.dsl > SHA256SUMS.txt
 
+      - name: Check OpenCore safety invariants
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import plistlib
+          from pathlib import Path
+
+          cfg = plistlib.load(open("EFI/OC/config.plist", "rb"))
+          entries = cfg["ACPI"]["Add"]
+          placeholder = next((x for x in entries if x.get("Path") == "SSDT-UHD630.aml"), None)
+          if placeholder is None or placeholder.get("Enabled") is not False:
+              raise SystemExit("SSDT-UHD630 must remain present as a disabled placeholder")
+          if Path("EFI/OC/ACPI/SSDT-UHD630.aml").exists():
+              raise SystemExit("Unexpected production EFI AML found; stop and review")
+
+          keys = {
+              "AAPL,slot-name", "device_type", "disable-agdc",
+              "enable-backlight-registers-alternative-fix", "enable-backlight-smoother",
+              "framebuffer-con1-busid", "framebuffer-con1-enable",
+              "framebuffer-con1-index", "framebuffer-con1-type",
+              "framebuffer-con2-busid", "framebuffer-con2-enable",
+              "framebuffer-con2-flags", "framebuffer-con2-index",
+              "framebuffer-con2-pipe", "framebuffer-con2-type",
+              "framebuffer-patch-enable", "framebuffer-portcount", "rps-control",
+          }
+          props = cfg["DeviceProperties"]["Add"]["PciRoot(0x0)/Pci(0x2,0x0)"]
+          if not keys.issubset(props):
+              raise SystemExit("One or more original UHD630 DeviceProperties are missing")
+
+          nvram = cfg["NVRAM"]["Add"]["7C436110-AB2A-4BBB-A880-FE41995C9F82"]
+          if "-wegnoegpu" not in nvram["boot-args"].split():
+              raise SystemExit("-wegnoegpu changed unexpectedly")
+          if nvram["csr-active-config"] != b"\\x00\\x00\\x00\\x00":
+              raise SystemExit("SIP is not fully enabled")
+          print("PASS: placeholder disabled; 18 properties preserved; SIP and -wegnoegpu unchanged")
+          PY
+
       - name: Upload audit outputs
         if: always()
         uses: actions/upload-artifact@v4
