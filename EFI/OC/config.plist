@@ -181,6 +181,8 @@
                 <false/>
                 <key>AvoidRuntimeDefrag</key>
                 <true/>
+                <key>ClearTaskSwitchBit</key>
+                <false/>
                 <key>DevirtualiseMmio</key>
                 <false/>
                 <key>DisableSingleUser</key>
@@ -192,6 +194,8 @@
                 <key>EnableSafeModeSlide</key>
                 <true/>
                 <key>EnableWriteUnprotector</key>
+                <true/>
+                <key>FixupAppleEfiImages</key>
                 <true/>
                 <key>ForceBooterSignature</key>
                 <false/>
@@ -217,13 +221,7 @@
                 <false/>
                 <key>SyncRuntimePermissions</key>
                 <false/>
-            
-                    <key>ClearTaskSwitchBit</key>
-                    <false/>
-
-                    <key>FixupAppleEfiImages</key>
-                    <true/>
-</dict>
+            </dict>
         </dict>
         <key>DeviceProperties</key>
         <dict>
@@ -280,7 +278,7 @@
                     <data>AQAAAA==</data>
                     <key>framebuffer-portcount</key>
                     <data>AgAAAA==</data>
-                    </dict>
+                </dict>
             </dict>
             <key>Delete</key>
             <dict/>
@@ -313,7 +311,7 @@
                     <key>BundlePath</key>
                     <string>VirtualSMC.kext</string>
                     <key>Comment</key>
-                    <string>V1.3.8</string>
+                    <string>V1.3.9</string>
                     <key>Enabled</key>
                     <true/>
                     <key>ExecutablePath</key>
@@ -331,7 +329,7 @@
                     <key>BundlePath</key>
                     <string>CPUFriend.kext</string>
                     <key>Comment</key>
-                    <string>CPUFriend binary not present in EFI yet</string>
+                    <string>V1.3.1 | CPUFriend binary not present in EFI yet</string>
                     <key>Enabled</key>
                     <false/>
                     <key>ExecutablePath</key>
@@ -349,7 +347,7 @@
                     <key>BundlePath</key>
                     <string>CPUFriendDataProvider.kext</string>
                     <key>Comment</key>
-                    <string>Generate matching CPUFriendDataProvider before enabling</string>
+                    <string>V1.0.1 | Generate matching CPUFriendDataProvider before enabling</string>
                     <key>Enabled</key>
                     <false/>
                     <key>ExecutablePath</key>
@@ -385,7 +383,7 @@
                     <key>BundlePath</key>
                     <string>RestrictEvents.kext</string>
                     <key>Comment</key>
-                    <string>RestrictEvents binary not present in EFI yet</string>
+                    <string>V1.1.7 | RestrictEvents binary not present in EFI yet</string>
                     <key>Enabled</key>
                     <false/>
                     <key>ExecutablePath</key>
@@ -403,7 +401,7 @@
                     <key>BundlePath</key>
                     <string>USBToolBox.kext</string>
                     <key>Comment</key>
-                    <string>USBToolBox disabled for native-XHCI fallback test</string>
+                    <string>V1.1.1 | USBToolBox disabled for native-XHCI fallback test</string>
                     <key>Enabled</key>
                     <false/>
                     <key>ExecutablePath</key>
@@ -421,7 +419,7 @@
                     <key>BundlePath</key>
                     <string>WhateverGreen.kext</string>
                     <key>Comment</key>
-                    <string>V1.7.1 | WhateverGreen.kext</string>
+                    <string>V1.7.2 | WhateverGreen.kext</string>
                     <key>Enabled</key>
                     <true/>
                     <key>ExecutablePath</key>
@@ -439,7 +437,7 @@
                     <key>BundlePath</key>
                     <string>AppleALC.kext</string>
                     <key>Comment</key>
-                    <string>V1.9.8 | AppleALC.kext</string>
+                    <string>V1.9.9 | AppleALC.kext</string>
                     <key>Enabled</key>
                     <true/>
                     <key>ExecutablePath</key>
@@ -451,14 +449,13 @@
                     <key>PlistPath</key>
                     <string>Contents/Info.plist</string>
                 </dict>
-                
                 <dict>
                     <key>Arch</key>
                     <string>Any</string>
                     <key>BundlePath</key>
                     <string>SMCProcessor.kext</string>
                     <key>Comment</key>
-                    <string>V1.3.8 | SMCProcessor.kext</string>
+                    <string>V1.3.9 | SMCProcessor.kext</string>
                     <key>Enabled</key>
                     <true/>
                     <key>ExecutablePath</key>
@@ -476,7 +473,7 @@
                     <key>BundlePath</key>
                     <string>SMCSuperIO.kext</string>
                     <key>Comment</key>
-                    <string>V1.3.8 | SMCSuperIO.kext</string>
+                    <string>V1.3.9 | SMCSuperIO.kext</string>
                     <key>Enabled</key>
                     <true/>
                     <key>ExecutablePath</key>
@@ -488,13 +485,13 @@
                     <key>PlistPath</key>
                     <string>Contents/Info.plist</string>
                 </dict>
-                            <dict>
+                <dict>
                     <key>Arch</key>
                     <string>Any</string>
                     <key>BundlePath</key>
                     <string>ECEnabler.kext</string>
                     <key>Comment</key>
-                    <string>ECEnabler 1.0.6</string>
+                    <string>V1.0.6 | ECEnabler 1.0.6</string>
                     <key>Enabled</key>
                     <true/>
                     <key>ExecutablePath</key>
@@ -512,7 +509,7 @@
                     <key>BundlePath</key>
                     <string>SMCBatteryManager.kext</string>
                     <key>Comment</key>
-                    <string>SMCBatteryManager 1.3.9</string>
+                    <string>V1.3.9 | SMCBatteryManager 1.3.9</string>
                     <key>Enabled</key>
                     <true/>
                     <key>ExecutablePath</key>
@@ -530,7 +527,7 @@
                     <key>BundlePath</key>
                     <string>NVMeFix.kext</string>
                     <key>Comment</key>
-                    <string>NVMeFix 1.1.4</string>
+                    <string>V1.1.4 | NVMeFix 1.1.4</string>
                     <key>Enabled</key>
                     <true/>
                     <key>ExecutablePath</key>
@@ -548,7 +545,7 @@
                     <key>BundlePath</key>
                     <string>UTBMap.kext</string>
                     <key>Comment</key>
-                    <string>UTBMap disabled for native-XHCI fallback test</string>
+                    <string>V1.1 | UTBMap disabled for native-XHCI fallback test</string>
                     <key>Enabled</key>
                     <false/>
                     <key>ExecutablePath</key>
@@ -566,7 +563,7 @@
                     <key>BundlePath</key>
                     <string>IntelBTPatcher.kext</string>
                     <key>Comment</key>
-                    <string>IntelBTPatcher 2.5.0</string>
+                    <string>V2.5.0 | IntelBTPatcher 2.5.0</string>
                     <key>Enabled</key>
                     <true/>
                     <key>ExecutablePath</key>
@@ -584,7 +581,7 @@
                     <key>BundlePath</key>
                     <string>RealtekRTL8111.kext</string>
                     <key>Comment</key>
-                    <string>RealtekRTL8111 2.4.2</string>
+                    <string>V2.4.2 | RealtekRTL8111 2.4.2</string>
                     <key>Enabled</key>
                     <true/>
                     <key>ExecutablePath</key>
@@ -602,7 +599,7 @@
                     <key>BundlePath</key>
                     <string>VoodooI2C.kext</string>
                     <key>Comment</key>
-                    <string>VoodooI2C 2.9.1</string>
+                    <string>V2.9.1</string>
                     <key>Enabled</key>
                     <true/>
                     <key>ExecutablePath</key>
@@ -614,14 +611,13 @@
                     <key>PlistPath</key>
                     <string>Contents/Info.plist</string>
                 </dict>
-
                 <dict>
                     <key>Arch</key>
                     <string>Any</string>
                     <key>BundlePath</key>
                     <string>VoodooI2CHID.kext</string>
                     <key>Comment</key>
-                    <string>VoodooI2CHID 1.0 | I2C HID trackpad support</string>
+                    <string>V1 | I2C HID trackpad support</string>
                     <key>Enabled</key>
                     <true/>
                     <key>ExecutablePath</key>
@@ -632,13 +628,14 @@
                     <string></string>
                     <key>PlistPath</key>
                     <string>Contents/Info.plist</string>
-                </dict>                <dict>
+                </dict>
+                <dict>
                     <key>Arch</key>
                     <string>Any</string>
                     <key>BundlePath</key>
                     <string>VoodooPS2Controller.kext</string>
                     <key>Comment</key>
-                    <string>VoodooPS2Controller 2.3.8</string>
+                    <string>V2.3.8</string>
                     <key>Enabled</key>
                     <true/>
                     <key>ExecutablePath</key>
@@ -654,27 +651,9 @@
                     <key>Arch</key>
                     <string>Any</string>
                     <key>BundlePath</key>
-                    <string>AirportItlwm.kext</string>
-                    <key>Comment</key>
-                    <string>AirportItlwm 2.3.0 (disabled pending Tahoe validation)</string>
-                    <key>Enabled</key>
-                    <false/>
-                    <key>ExecutablePath</key>
-                    <string>Contents/MacOS/AirportItlwm</string>
-                    <key>MaxKernel</key>
-                    <string></string>
-                    <key>MinKernel</key>
-                    <string></string>
-                    <key>PlistPath</key>
-                    <string>Contents/Info.plist</string>
-                </dict>
-                            <dict>
-                    <key>Arch</key>
-                    <string>Any</string>
-                    <key>BundlePath</key>
                     <string>BlueToolFixup.kext</string>
                     <key>Comment</key>
-                    <string>BlueToolFixup 2.7.2 (disabled until binary is added)</string>
+                    <string>V2.7.3 | BlueToolFixup 2.7.2 (disabled until binary is added)</string>
                     <key>Enabled</key>
                     <false/>
                     <key>ExecutablePath</key>
@@ -686,7 +665,7 @@
                     <key>PlistPath</key>
                     <string>Contents/Info.plist</string>
                 </dict>
-</array>
+            </array>
             <key>Block</key>
             <array/>
             <key>Emulate</key>
@@ -722,6 +701,8 @@
                 <true/>
                 <key>DisableIoMapper</key>
                 <true/>
+                <key>DisableIoMapperMapping</key>
+                <false/>
                 <key>DisableLinkeditJettison</key>
                 <true/>
                 <key>DisableRtcChecksum</key>
@@ -779,6 +760,8 @@
                 <false/>
                 <key>HideAuxiliary</key>
                 <true/>
+                <key>InstanceIdentifier</key>
+                <string></string>
                 <key>LauncherOption</key>
                 <string>Short</string>
                 <key>LauncherPath</key>
@@ -975,10 +958,45 @@
             <true/>
             <key>CustomMemory</key>
             <true/>
+            <key>DataHub</key>
+            <dict>
+                <key>ARTFrequency</key>
+                <integer>0</integer>
+                <key>BoardProduct</key>
+                <string></string>
+                <key>BoardRevision</key>
+                <data></data>
+                <key>ChassisType</key>
+                <string></string>
+                <key>DevicePathsSupported</key>
+                <integer>0</integer>
+                <key>FSBFrequency</key>
+                <integer>0</integer>
+                <key>InitialTSC</key>
+                <integer>0</integer>
+                <key>PlatformName</key>
+                <string></string>
+                <key>SmcBranch</key>
+                <data></data>
+                <key>SmcPlatform</key>
+                <data></data>
+                <key>SmcRevision</key>
+                <data></data>
+                <key>StartupPowerEvents</key>
+                <integer>0</integer>
+                <key>SystemProductName</key>
+                <string>MacBookPro16,4</string>
+                <key>SystemSerialNumber</key>
+                <string>C02ZQFZXJV3Q</string>
+                <key>SystemUUID</key>
+                <string>CF4EF7FE-54C5-44B2-B115-ED17FB5398F0</string>
+            </dict>
             <key>Generic</key>
             <dict>
                 <key>AdviseFeatures</key>
                 <false/>
+                <key>DeviceColors</key>
+                <data></data>
                 <key>MLB</key>
                 <string>C02947902GULNV9AD</string>
                 <key>MaxBIOSVersion</key>
@@ -997,10 +1015,81 @@
                 <string>C02ZQFZXJV3Q</string>
                 <key>SystemUUID</key>
                 <string>CF4EF7FE-54C5-44B2-B115-ED17FB5398F0</string>
-            
-                    <key>DeviceColors</key>
-                    <data></data>
-</dict>
+            </dict>
+            <key>PlatformNVRAM</key>
+            <dict>
+                <key>BID</key>
+                <string></string>
+                <key>FirmwareFeatures</key>
+                <data></data>
+                <key>FirmwareFeaturesMask</key>
+                <data></data>
+                <key>MLB</key>
+                <string>C02947902GULNV9AD</string>
+                <key>ROM</key>
+                <data>JDPQ5AWh</data>
+                <key>SystemSerialNumber</key>
+                <string>C02ZQFZXJV3Q</string>
+                <key>SystemUUID</key>
+                <string>CF4EF7FE-54C5-44B2-B115-ED17FB5398F0</string>
+            </dict>
+            <key>SMBIOS</key>
+            <dict>
+                <key>BIOSReleaseDate</key>
+                <string></string>
+                <key>BIOSVendor</key>
+                <string></string>
+                <key>BIOSVersion</key>
+                <string></string>
+                <key>BoardAssetTag</key>
+                <string></string>
+                <key>BoardLocationInChassis</key>
+                <string></string>
+                <key>BoardManufacturer</key>
+                <string></string>
+                <key>BoardProduct</key>
+                <string></string>
+                <key>BoardSerialNumber</key>
+                <string></string>
+                <key>BoardType</key>
+                <integer>0</integer>
+                <key>BoardVersion</key>
+                <string></string>
+                <key>ChassisAssetTag</key>
+                <string></string>
+                <key>ChassisManufacturer</key>
+                <string></string>
+                <key>ChassisSerialNumber</key>
+                <string></string>
+                <key>ChassisType</key>
+                <integer>0</integer>
+                <key>ChassisVersion</key>
+                <string></string>
+                <key>FirmwareFeatures</key>
+                <data></data>
+                <key>FirmwareFeaturesMask</key>
+                <data></data>
+                <key>PlatformFeature</key>
+                <integer>0</integer>
+                <key>ProcessorType</key>
+                <integer>0</integer>
+                <key>SmcVersion</key>
+                <data></data>
+                <key>SystemFamily</key>
+                <string></string>
+                <key>SystemManufacturer</key>
+                <string></string>
+                <key>SystemProductName</key>
+                <string>MacBookPro16,4</string>
+                <key>SystemSKUNumber</key>
+                <string></string>
+                <key>SystemSerialNumber</key>
+                <string>C02ZQFZXJV3Q</string>
+                <key>SystemUUID</key>
+                <string>CF4EF7FE-54C5-44B2-B115-ED17FB5398F0</string>
+                <key>SystemVersion</key>
+                <string></string>
+            </dict>
             <key>UpdateDataHub</key>
             <true/>
             <key>UpdateNVRAM</key>
@@ -1057,10 +1146,9 @@
                 <integer>1</integer>
                 <key>PointerSpeedMul</key>
                 <integer>1</integer>
-            
-                    <key>SimpleTextInputEx</key>
-                    <string>Disabled</string>
-</dict>
+                <key>SimpleTextInputEx</key>
+                <string>Disabled</string>
+            </dict>
             <key>Audio</key>
             <dict>
                 <key>AudioCodec</key>
@@ -1097,6 +1185,8 @@
                     <string>OpenCanopy.efi</string>
                     <key>Enabled</key>
                     <true/>
+                    <key>HideVerbose</key>
+                    <false/>
                     <key>LoadEarly</key>
                     <false/>
                     <key>Path</key>
@@ -1109,6 +1199,8 @@
                     <string>HfsPlus.efi</string>
                     <key>Enabled</key>
                     <true/>
+                    <key>HideVerbose</key>
+                    <false/>
                     <key>LoadEarly</key>
                     <false/>
                     <key>Path</key>
@@ -1121,6 +1213,8 @@
                     <string>OpenRuntime.efi</string>
                     <key>Enabled</key>
                     <true/>
+                    <key>HideVerbose</key>
+                    <false/>
                     <key>LoadEarly</key>
                     <false/>
                     <key>Path</key>
@@ -1133,6 +1227,8 @@
                     <string>ResetNvramEntry.efi</string>
                     <key>Enabled</key>
                     <true/>
+                    <key>HideVerbose</key>
+                    <false/>
                     <key>LoadEarly</key>
                     <false/>
                     <key>Path</key>
@@ -1162,16 +1258,22 @@
             <dict>
                 <key>ClearScreenOnModeSwitch</key>
                 <false/>
+                <key>ConsoleFont</key>
+                <string></string>
                 <key>ConsoleMode</key>
                 <string></string>
                 <key>DirectGopRendering</key>
                 <false/>
                 <key>ForceResolution</key>
                 <false/>
+                <key>GopBurstMode</key>
+                <false/>
                 <key>GopPassThrough</key>
                 <string>Disabled</string>
                 <key>IgnoreTextInGraphics</key>
                 <false/>
+                <key>InitialMode</key>
+                <string>Auto</string>
                 <key>ProvideConsoleGop</key>
                 <true/>
                 <key>ReconnectGraphicsOnConnect</key>
@@ -1227,6 +1329,8 @@
                 <false/>
                 <key>OSInfo</key>
                 <false/>
+                <key>PciIo</key>
+                <false/>
                 <key>UnicodeCollation</key>
                 <false/>
             </dict>
@@ -1256,19 +1360,19 @@
                 <true/>
                 <key>ResizeGpuBars</key>
                 <integer>-1</integer>
+                <key>ResizeUsePciRbIo</key>
+                <false/>
+                <key>ShimRetainProtocol</key>
+                <false/>
                 <key>TscSyncTimeout</key>
                 <integer>0</integer>
                 <key>UnblockFsConnect</key>
                 <true/>
-            
-                    <key>ShimRetainProtocol</key>
-                    <false/>
-</dict>
+            </dict>
             <key>ReservedMemory</key>
             <array/>
-        
-                <key>Unload</key>
-                <array/> 
-</dict>
+            <key>Unload</key>
+            <array/>
+        </dict>
     </dict>
 </plist>
