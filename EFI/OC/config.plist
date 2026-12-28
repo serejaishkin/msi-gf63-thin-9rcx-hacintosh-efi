@@ -1293,7 +1293,7 @@
 				<string>-v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta revpatch=sbvmm nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth gfxrst=4 -noDC9 igfxonln=1 agdpmod=vit9696 igfxfw=2 igfxagdc=0 -igfxcdc -igfxdbeo  nmxaudio=0 shdaid=29 shda-lang=en alcdelay=1000 alctcsel=1 -igfxblr</string>
 				<key>csr-active-config</key>
 				<data>
-				QwoAAA==
+				AAAAAA==
 				</data>
 				<key>prev-lang:kbd</key>
 				<data>
